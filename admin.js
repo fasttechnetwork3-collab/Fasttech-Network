@@ -57,9 +57,25 @@ const base = {
   hours: 'প্রতিদিন ২৪ ঘণ্টা খোলা',
   logo: '',
   heroImage: '',
-  coverageLocations: [
-    {id: 1, name: 'Amirabad'},
-    {id: 2, name: 'Lohagara'}
+    coverageLocations: [
+    {id: 1, name: 'লোহার দিঘীর পাড়'},
+    {id: 2, name: 'সাতঘরিয়া পাড়া'},
+    {id: 3, name: 'পুরাতন থানা রোড'},
+    {id: 4, name: 'পোস্ট অফিস রোড'},
+    {id: 5, name: 'ইকরা স্কুল রোড'},
+    {id: 6, name: 'আলুরঘাট রোড'},
+    {id: 7, name: 'মাস্টার হাট'},
+    {id: 8, name: 'জনকল্যান'},
+    {id: 9, name: 'মাহালদার পাড়া'},
+    {id: 10, name: 'স্কুল রোড'},
+    {id: 11, name: 'দরবেশ হাট রোড'},
+    {id: 12, name: 'বিমান বিল্ডিং রোড'},
+    {id: 13, name: 'হাতির পাড়া রোড'},
+    {id: 14, name: 'পুরাতন মা-মনি রোড'},
+    {id: 15, name: 'রহমানিয়া মাদ্রাসা'},
+    {id: 16, name: 'কিল্লার আন্দর'},
+    {id: 17, name: 'রাজঘাটা'},
+    {id: 18, name: 'হাজারবিঘা'}
   ],
   upcomingCoverage: [
     {id: 101, name: 'Padua', eta: 'শীঘ্রই আসছে'},
