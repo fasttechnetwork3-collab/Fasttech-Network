@@ -7,59 +7,177 @@
   <link rel="icon" type="image/jpeg" href="assets/Fasttech-logo.jpg">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* অ্যাডমিন মেনু ট্যাব ও ক্লিন লেআউট স্টাইল */
-    .admin-tabs-bar {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 12px;
-      margin: 20px 0 24px 0;
-      background: rgba(5, 11, 20, 0.85);
-      border: 1px solid rgba(0, 212, 255, 0.25);
-      border-radius: 14px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
-      scrollbar-width: thin;
+    :root {
+      --drawer-bg: #070e1a;
+      --drawer-border: rgba(0, 212, 255, 0.25);
     }
-    .admin-tab-btn {
+
+    /* টপ হেডারে হ্যামবার্গার বাটন */
+    .admin-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger-menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background: rgba(0, 212, 255, 0.08);
+      color: #ffffff;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .hamburger-menu-btn:hover {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: #00d4ff;
+    }
+
+    .hamburger-menu-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    /* স্লাইড ড্রয়ার ওভারলে */
+    .admin-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .admin-drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* বাঁ পাশ থেকে স্লাইড হয়ে আসা মেনু ড্রয়ার */
+    .admin-slide-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 285px;
+      max-width: 82vw;
+      height: 100vh;
+      background: var(--drawer-bg);
+      border-right: 1px solid var(--drawer-border);
+      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.75);
+      z-index: 999;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      box-sizing: border-box;
+    }
+
+    .admin-slide-drawer.open {
+      transform: translateX(0);
+    }
+
+    .admin-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 16px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .admin-drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .admin-drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      padding: 10px 16px;
+      justify-content: center;
+    }
+
+    .admin-drawer-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #ffffff;
+    }
+
+    .admin-drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .admin-drawer-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 212, 255, 0.2);
-      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid transparent;
+      background: transparent;
       color: #cbd5e1;
-      font-size: 13.5px;
+      font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
-    .admin-tab-btn:hover {
-      border-color: #00d4ff;
+
+    .admin-drawer-item:hover {
+      background: rgba(0, 212, 255, 0.08);
       color: #ffffff;
-      background: rgba(0, 212, 255, 0.12);
     }
-    .admin-tab-btn.active {
-      background: linear-gradient(135deg, #00d4ff, #0284c7);
-      color: #030712;
-      border-color: #00d4ff;
-      font-weight: 800;
-      box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
+
+    .admin-drawer-item.active {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: rgba(0, 212, 255, 0.4);
+      color: #00d4ff;
     }
+
+    /* মূল সেকশন কন্টেইনার */
     .admin-single-view {
       max-width: 780px;
-      margin: 0 auto 40px auto;
+      margin: 18px auto 40px auto;
     }
+
     .admin-single-view > .panel {
       width: 100%;
     }
+
     .scrollable-admin-list {
       max-height: 380px;
       overflow-y: auto;
       padding-right: 4px;
       margin-top: 14px;
     }
+
     .search-box-input {
       width: 100%;
       padding: 10px 14px;
@@ -70,7 +188,9 @@
       color: #ffffff;
       font-size: 13.5px;
       outline: none;
+      box-sizing: border-box;
     }
+
     .search-box-input:focus {
       border-color: #00d4ff;
       box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
@@ -97,12 +217,57 @@
 
 <!-- ২. মূল অ্যাডমিন প্যানেল কন্টেন্ট -->
 <div id="adminContent" style="display: none;">
+
+  <!-- স্লাইড মেনু ব্যাকড্রপ -->
+  <div id="adminDrawerBackdrop" class="admin-drawer-backdrop" onclick="closeAdminDrawer()"></div>
+
+  <!-- স্লাইড মেনু ড্রয়ার -->
+  <aside id="adminSlideDrawer" class="admin-slide-drawer" aria-label="Admin Slide Menu">
+    <div class="admin-drawer-header">
+      <span class="admin-drawer-title">Menu</span>
+      <button type="button" class="admin-drawer-close" onclick="closeAdminDrawer()" aria-label="Close Menu">✕</button>
+    </div>
+    <nav class="admin-drawer-nav">
+      <button type="button" class="admin-drawer-item active" data-admin-tab="brand">
+        <span>🌐</span>
+        <span>ব্র্যান্ড ও সাইট</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="packages">
+        <span>📦</span>
+        <span>Add Package</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="coverage">
+        <span>📍</span>
+        <span>Add Coverage</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="customers">
+        <span>👤</span>
+        <span>নতুন কাস্টমার</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="gallery">
+        <span>🖼️</span>
+        <span>গ্যালারি</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="backup">
+        <span>💾</span>
+        <span>ব্যাকআপ ও রিস্টোর</span>
+      </button>
+    </nav>
+  </aside>
+
   <header class="header">
     <div class="wrap nav">
-      <a class="brand" href="index.html">
-        <img id="adminLogo" src="assets/Fasttech-logo.jpg" onerror="this.src='assets/fasttech-logo.jpg'" alt="FastTech">
-        <span>FASTTECH <small>ADMIN CONTROL CENTER</small></span>
-      </a>
+      <div class="admin-topbar-left">
+        <button type="button" class="hamburger-menu-btn" onclick="openAdminDrawer()" aria-label="Open Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="brand" href="index.html">
+          <img id="adminLogo" src="assets/Fasttech-logo.jpg" onerror="this.src='assets/fasttech-logo.jpg'" alt="FastTech">
+          <span>FASTTECH <small>ADMIN CONTROL CENTER</small></span>
+        </a>
+      </div>
       <div style="display: flex; align-items: center; gap: 8px;">
         <a class="btn btn-small" href="index.html">ওয়েবসাইট দেখুন ↗</a>
         <button class="btn btn-small danger" type="button" onclick="logoutAdmin()">লগআউট</button>
@@ -114,22 +279,12 @@
     <div class="wrap">
       <span class="eyebrow">WEBSITE CONTENT MANAGER</span>
       <h1>Admin <em>Control Panel</em></h1>
-      <p class="muted">নিচের মেনু থেকে যেকোনো অপশন সিলেক্ট করে তথ্য যুক্ত বা পরিবর্তন করুন।</p>
+      <p class="muted">ওপরের বাম কোণার মেনু থেকে যেকোনো অপশন সিলেক্ট করে কাজ করুন।</p>
     </div>
   </section>
 
   <main class="wrap admin-wrap">
     <div class="warning"><b>ক্লাউড সিঙ্ক সক্রিয়:</b> এই প্যানেল থেকে পরিবর্তন করলে তা সরাসরি Supabase ক্লাউডে সেভ হবে এবং লাইভ সাইটে দেখা যাবে।</div>
-
-    <!-- মেনু / ট্যাব বাটন লিস্ট -->
-    <nav class="admin-tabs-bar" aria-label="Admin Sections">
-      <button type="button" class="admin-tab-btn active" data-admin-tab="brand">🌐 ব্র্যান্ড ও সাইট</button>
-      <button type="button" class="admin-tab-btn" data-admin-tab="packages">📦 Add Package</button>
-      <button type="button" class="admin-tab-btn" data-admin-tab="coverage">📍 Add Coverage</button>
-      <button type="button" class="admin-tab-btn" data-admin-tab="customers">👤 নতুন কাস্টমার</button>
-      <button type="button" class="admin-tab-btn" data-admin-tab="gallery">🖼️ গ্যালারি</button>
-      <button type="button" class="admin-tab-btn" data-admin-tab="backup">💾 ব্যাকআপ ও রিস্টোর</button>
-    </nav>
 
     <!-- সিলেক্ট করা ট্যাবের সেকশন কন্টেইনার -->
     <div class="admin-single-view">
@@ -238,6 +393,33 @@
   </footer>
 </div>
 
+<script>
+  function openAdminDrawer() {
+    const drawer = document.getElementById("adminSlideDrawer");
+    const backdrop = document.getElementById("adminDrawerBackdrop");
+    if (drawer) drawer.classList.add("open");
+    if (backdrop) backdrop.classList.add("open");
+  }
+
+  function closeAdminDrawer() {
+    const drawer = document.getElementById("adminSlideDrawer");
+    const backdrop = document.getElementById("adminDrawerBackdrop");
+    if (drawer) drawer.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".admin-drawer-item[data-admin-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        closeAdminDrawer();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeAdminDrawer();
+    });
+  });
+</script>
 <script src="admin.js"></script>
 </body>
 </html>
