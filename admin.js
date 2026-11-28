@@ -52,6 +52,8 @@ function switchAdminTab(tabName) {
         sec.style.display = isTarget ? "block" : "none";
         sec.classList.toggle("active", isTarget);
     });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function setupAdminTabs() {
