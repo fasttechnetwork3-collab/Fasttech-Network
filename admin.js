@@ -1,20 +1,10 @@
 const ADMIN_PASSWORD = "775481";
 const ACTIVE_TAB_KEY = "fasttechActiveAdminTab";
 
-// পেজ লোড হলে চেক করবে আগে লগইন করা আছে কিনা
-document.addEventListener("DOMContentLoaded", () => {
-    setupAdminTabs();
-    if (sessionStorage.getItem("isAdminAuthenticated") === "true") {
-        showAdminPanel();
-    }
-    loadAdminDataFromSupabase();
-});
-
-// পাসওয়ার্ড যাচাই করার ফাংশন (HTML এর onsubmit="checkAdminPassword(event)" এর জন্য)
 function checkAdminPassword(e) {
     if (e) e.preventDefault();
     const inputField = document.getElementById("adminPassInput");
-    if (!inputField) return;
+    if (!inputField) return false;
 
     const enteredPass = inputField.value.trim();
     if (enteredPass === ADMIN_PASSWORD) {
@@ -26,34 +16,23 @@ function checkAdminPassword(e) {
         const errEl = document.getElementById("loginError");
         if (errEl) errEl.style.display = "block";
     }
+    return false;
 }
 
-// অ্যাডমিন প্যানেল দেখানোর ফাংশন
 function showAdminPanel() {
     const loginSec = document.getElementById("loginSection");
     const adminCont = document.getElementById("adminContent");
     if (loginSec) loginSec.style.display = "none";
     if (adminCont) adminCont.style.display = "block";
 
-    const savedTab = sessionStorage.getItem(ACTIVE_TAB_KEY) || getFirstTabName();
-    if (savedTab) switchAdminTab(savedTab);
+    const savedTab = sessionStorage.getItem(ACTIVE_TAB_KEY) || "dashboard";
+    switchAdminTab(savedTab);
 }
 
-// লগআউট ফাংশন
 function logoutAdmin() {
     sessionStorage.removeItem("isAdminAuthenticated");
     sessionStorage.removeItem(ACTIVE_TAB_KEY);
     location.reload();
-}
-
-// -------------------------------------------------------------
-// মেনু / ট্যাব ম্যানেজমেন্ট (ক্লিক করলে নির্দিষ্ট সেকশন খুলবে)
-// -------------------------------------------------------------
-function getFirstTabName() {
-    const firstBtn = document.querySelector("[data-admin-tab]");
-    if (firstBtn) return firstBtn.dataset.adminTab;
-    const firstSec = document.querySelector("[data-admin-section]");
-    return firstSec ? firstSec.dataset.adminSection : null;
 }
 
 function switchAdminTab(tabName) {
@@ -84,9 +63,6 @@ function setupAdminTabs() {
     });
 }
 
-// -------------------------------------------------------------
-// SUPABASE কনফিগারেশন এবং ক্লায়েন্ট
-// -------------------------------------------------------------
 const SUPABASE_URL = 'https://ojfessfzctevkwzcfzse.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qZmVzc2Z6Y3Rldmt3emNmenNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMDU1MDgsImV4cCI6MjEwOTY4MTUwOH0.LAThwMaMDNL3JOUvYkQctCtT9u2FnsaM2vtPWUWtky8';
 
@@ -292,6 +268,17 @@ function draw() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    setupAdminTabs();
+    if (sessionStorage.getItem("isAdminAuthenticated") === "true") {
+        showAdminPanel();
+    }
+    loadAdminDataFromSupabase();
+
+    const loginForm = document.getElementById('adminLoginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', checkAdminPassword);
+    }
+
     const coverageSearch = document.getElementById('coverageSearch');
     if (coverageSearch) {
         coverageSearch.addEventListener('input', draw);
@@ -421,9 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // -------------------------------------------------------------
-    // নতুন কাস্টমার ডাটাবেজে যুক্ত করার ফর্ম সাবমিট লজিক
-    // -------------------------------------------------------------
     const addCustomerForm = document.getElementById('addCustomerForm');
     if (addCustomerForm) {
         addCustomerForm.onsubmit = async function(e) {
@@ -432,4 +416,143 @@ document.addEventListener('DOMContentLoaded', () => {
             const newCustomer = {
                 id: document.getElementById('newCustId').value.trim(),
                 phone: document.getElementById('newCustPhone').value.trim(),
-                name: document.getElementById
+                name: document.getElementById('newCustName').value.trim(),
+                last_name: document.getElementById('newCustLastName').value.trim().toLowerCase(),
+                package: document.getElementById('newCustPackage').value.trim(),
+                bill: document.getElementById('newCustBill').value.trim(),
+                address: document.getElementById('newCustAddress').value.trim(),
+                status: "Active"
+            };
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/customers`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify(newCustomer)
+                });
+
+                const resText = await response.text();
+                console.log("Server Response:", resText);
+
+                if (response.ok) {
+                    alert('সফলভাবে নতুন কাস্টমার ডাটাবেজে যুক্ত করা হয়েছে!');
+                    addCustomerForm.reset();
+                } else {
+                    alert('সেভ করতে সমস্যা হয়েছে। কনসোল (Console) চেক করুন।');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('সার্ভারে সংযোগ স্থাপন করা সম্ভব হয়নি।');
+            }
+        };
+    }
+
+    const backupBtn = document.getElementById('backup');
+    if (backupBtn) {
+        backupBtn.onclick = () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(get(), null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "fasttech_backup_" + Date.now() + ".json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        };
+    }
+
+    const restoreInput = document.getElementById('restore');
+    if (restoreInput) {
+        restoreInput.onchange = e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async event => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    await put(parsed);
+                    draw();
+                    alert('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!');
+                } catch (err) {
+                    alert('রিস্টোর করতে সমস্যা হয়েছে: সঠিক JSON ফাইল দিন।');
+                }
+            };
+            reader.readAsText(file);
+        };
+    }
+
+    const resetBtn = document.getElementById('reset');
+    if (resetBtn) {
+        resetBtn.onclick = async () => {
+            if (confirm('আপনি কি নিশ্চিতভাবে সব ডেটা রিসেট করে ডিফল্টে ফিরিয়ে নিতে চান?')) {
+                await put(clone(base));
+                draw();
+                alert('ডেমো ডেটা রিসেট করা হয়েছে!');
+            }
+        };
+    }
+
+    document.addEventListener('click', async e => {
+        const t = e.target.closest('button') || e.target;
+        const d = get();
+
+        if (t.dataset && t.dataset.editPackage) {
+            const p = d.packages.find(x => x.id == t.dataset.editPackage);
+            if (!p || !pf) return;
+            switchAdminTab('packages');
+            pf.elements.id.value = p.id;
+            pf.elements.title.value = p.title;
+            pf.elements.speed.value = p.speed;
+            pf.elements.price.value = p.price;
+            pf.elements.desc.value = p.desc || '';
+            const pTitle = document.getElementById('packageFormTitle');
+            if (pTitle) pTitle.textContent = 'প্যাকেজ সম্পাদনা করুন';
+            const pSave = document.getElementById('packageSave');
+            if (pSave) pSave.textContent = 'পরিবর্তন সংরক্ষণ';
+            const cancelBtn = document.getElementById('cancelEdit');
+            if (cancelBtn) cancelBtn.hidden = false;
+            window.scrollTo({ top: pf.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        if (t.dataset && t.dataset.delPackage) {
+            if (confirm('প্যাকেজটি মুছে ফেলতে চান?')) {
+                d.packages = d.packages.filter(p => p.id != t.dataset.delPackage);
+                await put(d);
+                draw();
+            }
+        }
+
+        if (t.dataset && t.dataset.editCoverage) {
+            const loc = (d.coverageLocations || []).find(x => String(x.id) === String(t.dataset.editCoverage));
+            if (!loc || !cf) return;
+            switchAdminTab('coverage');
+            cf.elements.id.value = loc.id;
+            cf.elements.name.value = loc.name;
+            const cSave = document.getElementById('coverageSave');
+            if (cSave) cSave.textContent = 'Update Location';
+            const cancelBtn = document.getElementById('coverageCancel');
+            if (cancelBtn) cancelBtn.hidden = false;
+            window.scrollTo({ top: cf.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        if (t.dataset && t.dataset.delCoverage) {
+            if (confirm('এলাকাটি মুছে ফেলতে চান?')) {
+                d.coverageLocations = (d.coverageLocations || []).filter(x => String(x.id) !== String(t.dataset.delCoverage));
+                await put(d);
+                draw();
+            }
+        }
+
+        if (t.dataset && t.dataset.delGallery) {
+            if (confirm('ছবিটি মুছে ফেলতে চান?')) {
+                d.gallery = d.gallery.filter(g => g.id != t.dataset.delGallery);
+                await put(d);
+                draw();
+            }
+        }
+    });
+});
