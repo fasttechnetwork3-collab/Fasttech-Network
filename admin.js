@@ -61,6 +61,36 @@ const base = {
     {id: 1, name: 'Amirabad'},
     {id: 2, name: 'Lohagara'}
   ],
+  upcomingCoverage: [
+    {id: 101, name: 'Padua', eta: 'শীঘ্রই আসছে'},
+    {id: 102, name: 'Chunati', eta: 'ফাইবার সম্প্রসারণ চলছে'}
+  ],
+  faqs: [
+    {
+      id: 201,
+      category: 'Public IP',
+      question: 'Public IP কী এবং কেন প্রয়োজন?',
+      answer: 'সাধারণ ব্রাউজিংয়ে শেয়ার্ড/প্রাইভেট IP ব্যবহৃত হয়। কিন্তু বাসা বা অফিসের CCTV ক্যামেরা, NVR/DVR, গেমিং বা রিমোট ডিভাইস বাইরে থেকে সরাসরি অ্যাক্সেস করতে চাইলে Public IP প্রয়োজন হয়।'
+    },
+    {
+      id: 202,
+      category: 'Speed & Router',
+      question: 'ভালো ইন্টারনেট স্পিড পাওয়ার জন্য Router ও ONU কীভাবে ঠিক রাখব?',
+      answer: 'ONU-তে LOS লাল বাতি জ্বলছে কি না খেয়াল করুন ও ফাইবার ক্যাবল ভাঁজ করবেন না। রাউটার ঘরের মাঝামাঝি ও উঁচু স্থানে রাখুন, কাছাকাছি থাকলে 5 GHz এবং দূরের রুমে 2.4 GHz ব্যবহার করুন, এবং PC/TV-তে ভালো মানের Cat5e/Cat6 LAN ক্যাবল ব্যবহার করুন।'
+    },
+    {
+      id: 203,
+      category: 'Gaming & Ping',
+      question: 'অনলাইন গেমিং বা স্ট্রিমিংয়ে পিং (Ping) বা ল্যাগ হলে কী করণীয়?',
+      answer: 'খেলার সময় ব্যাকগ্রাউন্ডে বড় ডাউনলোড বা ক্লাউড সিঙ্ক বন্ধ রাখুন, সম্ভব হলে 5 GHz বা LAN ক্যাবল ব্যবহার করুন এবং নির্দিষ্ট গেম সার্ভার রিজিয়ন বেছে নিন।'
+    },
+    {
+      id: 204,
+      category: 'Billing & Portal',
+      question: 'বিল পরিশোধের পর লাইন কতক্ষণে চালু হয় এবং বিল কীভাবে দেখব?',
+      answer: 'বিল ক্লিয়ার হওয়ার সাথে সাথে বা কয়েক মিনিটের মধ্যে সংযোগ সচল হয়। কাস্টমার লগইন পোর্টাল থেকে বর্তমান প্যাকেজ, স্ট্যাটাস ও মাসিক বিলের তথ্য দেখা যায়।'
+    }
+  ],
   packages: [
     {id:1,title:'Padma Pluse',speed:'25 Mbps',price:'৳525',desc:'দৈনন্দিন ব্রাউজিং ও অনলাইন ব্যবহারের জন্য',image:'assets/package-1.svg'},
     {id:2,title:'Meghna',speed:'35 Mbps',price:'৳600',desc:'পরিবারের একাধিক ডিভাইসের জন্য',image:'assets/package-2.svg'},
@@ -89,6 +119,11 @@ async function loadAdminDataFromSupabase() {
         } else {
             adminDataState = {...clone(base), ...data.content};
         }
+        adminDataState.coverageLocations = adminDataState.coverageLocations || clone(base.coverageLocations);
+        adminDataState.upcomingCoverage = adminDataState.upcomingCoverage || clone(base.upcomingCoverage);
+        adminDataState.faqs = adminDataState.faqs || clone(base.faqs);
+        adminDataState.packages = adminDataState.packages || clone(base.packages);
+        adminDataState.gallery = adminDataState.gallery || [];
     } catch (e) {
         const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
         adminDataState = {...clone(base), ...saved};
@@ -181,6 +216,45 @@ function draw() {
             : '<p style="color:var(--muted); margin-top:10px;">কোনো কভারেজ এলাকা নেই।</p>';
     }
 
+    const uList = document.getElementById('upcomingList');
+    if (uList) {
+        const upcomingItems = d.upcomingCoverage || [];
+        uList.innerHTML = upcomingItems.length > 0
+            ? upcomingItems.map(item => `
+                <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; gap:12px; background:#050b14; border:1px solid rgba(245,158,11,0.35); padding:15px; border-radius:14px; margin-top:12px;">
+                    <div>
+                        <b>🚀 ${esc(item.name)}</b><br>
+                        <small style="color:#fbbf24;">${esc(item.eta || 'শীঘ্রই আসছে')}</small>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-small" data-edit-upcoming="${item.id}">Edit</button>
+                        <button type="button" class="danger" data-del-upcoming="${item.id}">Delete</button>
+                    </div>
+                </div>`).join('')
+            : '<p style="color:var(--muted); margin-top:10px;">কোনো আপকামিং এলাকা নেই।</p>';
+    }
+
+    const fList = document.getElementById('faqList');
+    if (fList) {
+        const faqItems = d.faqs || [];
+        fList.innerHTML = faqItems.length > 0
+            ? faqItems.map(item => `
+                <div class="admin-item" style="display:flex; flex-direction:column; gap:10px; background:#050b14; border:1px solid rgba(38,92,148,0.35); padding:16px; border-radius:14px; margin-top:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                        <div>
+                            <small style="color:#00d4ff; font-weight:700;">${esc(item.category || 'General FAQ')}</small>
+                            <div style="font-weight:700; font-size:15px; color:#ffffff; margin-top:3px;">${esc(item.question)}</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-small" data-edit-faq="${item.id}">Edit</button>
+                            <button type="button" class="danger" data-del-faq="${item.id}">Delete</button>
+                        </div>
+                    </div>
+                    <p style="margin:0; color:#94a3b8; font-size:13.5px; line-height:1.55;">${esc(item.answer)}</p>
+                </div>`).join('')
+            : '<p style="color:var(--muted); margin-top:10px;">এখনো কোনো FAQ যুক্ত করা হয়নি।</p>';
+    }
+
     const gList = document.getElementById('galleryList');
     if (gList) {
         gList.innerHTML = (d.gallery && d.gallery.length > 0)
@@ -198,8 +272,11 @@ function draw() {
     const statCov = document.getElementById('statCoverageCount');
     if (statCov) statCov.textContent = (d.coverageLocations || []).length;
 
-    const statGal = document.getElementById('statGalleryCount');
-    if (statGal) statGal.textContent = (d.gallery || []).length;
+    const statUpc = document.getElementById('statUpcomingCount');
+    if (statUpc) statUpc.textContent = (d.upcomingCoverage || []).length;
+
+    const statFaq = document.getElementById('statFaqCount');
+    if (statFaq) statFaq.textContent = (d.faqs || []).length;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -314,6 +391,87 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const coverageCancel = document.getElementById('coverageCancel');
     if (coverageCancel) coverageCancel.onclick = clearCoverage;
+
+    // -------------------------------------------------------------
+    // আপকামিং কভারেজ এরিয়া Add / Edit লজিক
+    // -------------------------------------------------------------
+    const uf = document.getElementById('upcomingForm');
+    function clearUpcoming() {
+        if (!uf) return;
+        uf.reset();
+        uf.elements.id.value = '';
+        const uSave = document.getElementById('upcomingSave');
+        if (uSave) uSave.textContent = 'Add Upcoming Area';
+        const cancelBtn = document.getElementById('upcomingCancel');
+        if (cancelBtn) cancelBtn.hidden = true;
+    }
+
+    if (uf) {
+        uf.onsubmit = async e => {
+            e.preventDefault();
+            const d = get();
+            const id = uf.elements.id.value;
+            const name = uf.elements.name.value.trim();
+            const eta = uf.elements.eta ? uf.elements.eta.value.trim() : 'শীঘ্রই আসছে';
+            if (!name) return;
+
+            d.upcomingCoverage = d.upcomingCoverage || [];
+            if (id) {
+                d.upcomingCoverage = d.upcomingCoverage.map(x => String(x.id) === String(id) ? {...x, name, eta} : x);
+            } else {
+                d.upcomingCoverage.push({ id: Date.now(), name, eta: eta || 'শীঘ্রই আসছে' });
+            }
+
+            await put(d);
+            clearUpcoming();
+            draw();
+            alert('আপকামিং এলাকা সফলভাবে সংরক্ষিত হয়েছে!');
+        };
+    }
+
+    const upcomingCancel = document.getElementById('upcomingCancel');
+    if (upcomingCancel) upcomingCancel.onclick = clearUpcoming;
+
+    // -------------------------------------------------------------
+    // স্মার্ট FAQ Add / Edit লজিক
+    // -------------------------------------------------------------
+    const fqf = document.getElementById('faqForm');
+    function clearFaq() {
+        if (!fqf) return;
+        fqf.reset();
+        fqf.elements.id.value = '';
+        const fqSave = document.getElementById('faqSave');
+        if (fqSave) fqSave.textContent = 'FAQ যুক্ত করুন';
+        const cancelBtn = document.getElementById('faqCancel');
+        if (cancelBtn) cancelBtn.hidden = true;
+    }
+
+    if (fqf) {
+        fqf.onsubmit = async e => {
+            e.preventDefault();
+            const d = get();
+            const id = fqf.elements.id.value;
+            const category = fqf.elements.category ? fqf.elements.category.value.trim() : 'General';
+            const question = fqf.elements.question.value.trim();
+            const answer = fqf.elements.answer.value.trim();
+            if (!question || !answer) return;
+
+            d.faqs = d.faqs || [];
+            if (id) {
+                d.faqs = d.faqs.map(x => String(x.id) === String(id) ? {...x, category: category || 'General', question, answer} : x);
+            } else {
+                d.faqs.push({ id: Date.now(), category: category || 'General', question, answer });
+            }
+
+            await put(d);
+            clearFaq();
+            draw();
+            alert('FAQ সফলভাবে সংরক্ষিত হয়েছে!');
+        };
+    }
+
+    const faqCancel = document.getElementById('faqCancel');
+    if (faqCancel) faqCancel.onclick = clearFaq;
 
     const gf = document.getElementById('galleryForm');
     if (gf) {
@@ -468,6 +626,51 @@ document.addEventListener('DOMContentLoaded', () => {
         if (t.dataset && t.dataset.delCoverage) {
             if (confirm('এলাকাটি মুছে ফেলতে চান?')) {
                 d.coverageLocations = (d.coverageLocations || []).filter(x => String(x.id) !== String(t.dataset.delCoverage));
+                await put(d);
+                draw();
+            }
+        }
+
+        if (t.dataset && t.dataset.editUpcoming) {
+            const item = (d.upcomingCoverage || []).find(x => String(x.id) === String(t.dataset.editUpcoming));
+            if (!item || !uf) return;
+            switchAdminTab('upcoming');
+            uf.elements.id.value = item.id;
+            uf.elements.name.value = item.name;
+            if (uf.elements.eta) uf.elements.eta.value = item.eta || '';
+            const uSave = document.getElementById('upcomingSave');
+            if (uSave) uSave.textContent = 'Update Upcoming Area';
+            const cancelBtn = document.getElementById('upcomingCancel');
+            if (cancelBtn) cancelBtn.hidden = false;
+            window.scrollTo({ top: uf.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        if (t.dataset && t.dataset.delUpcoming) {
+            if (confirm('আপকামিং এলাকাটি মুছে ফেলতে চান?')) {
+                d.upcomingCoverage = (d.upcomingCoverage || []).filter(x => String(x.id) !== String(t.dataset.delUpcoming));
+                await put(d);
+                draw();
+            }
+        }
+
+        if (t.dataset && t.dataset.editFaq) {
+            const item = (d.faqs || []).find(x => String(x.id) === String(t.dataset.editFaq));
+            if (!item || !fqf) return;
+            switchAdminTab('faq');
+            fqf.elements.id.value = item.id;
+            if (fqf.elements.category) fqf.elements.category.value = item.category || '';
+            fqf.elements.question.value = item.question;
+            fqf.elements.answer.value = item.answer;
+            const fqSave = document.getElementById('faqSave');
+            if (fqSave) fqSave.textContent = 'FAQ আপডেট করুন';
+            const cancelBtn = document.getElementById('faqCancel');
+            if (cancelBtn) cancelBtn.hidden = false;
+            window.scrollTo({ top: fqf.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        if (t.dataset && t.dataset.delFaq) {
+            if (confirm('FAQ টি মুছে ফেলতে চান?')) {
+                d.faqs = (d.faqs || []).filter(x => String(x.id) !== String(t.dataset.delFaq));
                 await put(d);
                 draw();
             }
