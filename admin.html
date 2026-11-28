@@ -234,7 +234,7 @@
 
     .cyber-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 14px;
       margin-bottom: 24px;
     }
@@ -303,7 +303,7 @@
     }
 
     .scrollable-admin-list {
-      max-height: 380px;
+      max-height: 420px;
       overflow-y: auto;
       padding-right: 4px;
       margin-top: 14px;
@@ -408,6 +408,14 @@
         <span>📍</span>
         <span>Add Coverage</span>
       </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="upcoming">
+        <span>🚀</span>
+        <span>Upcoming Coverage</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="faq">
+        <span>❓</span>
+        <span>Smart FAQ</span>
+      </button>
       <button type="button" class="admin-drawer-item" data-admin-tab="customers">
         <span>👤</span>
         <span>নতুন কাস্টমার</span>
@@ -455,7 +463,7 @@
           </div>
           <h1 style="margin: 0 0 8px 0; font-size: 26px; color: #ffffff;">Welcome back, <span style="color: #00d4ff;">FastTech Admin</span></h1>
           <p style="margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.6;">
-            ওপরের বাম কোণার মেনু (<b style="color:#00d4ff;">☰</b>) অথবা নিচের কুইক অ্যাকশন কার্ডগুলো থেকে আপনার নেটওয়ার্ক প্যাকেজ, কভারেজ এলাকা ও কাস্টমার তথ্য পরিচালনা করুন।
+            ওপরের বাম কোণার মেনু (<b style="color:#00d4ff;">☰</b>) অথবা নিচের কুইক অ্যাকশন কার্ডগুলো থেকে প্যাকেজ, কভারেজ, আপকামিং এলাকা, FAQ ও কাস্টমার তথ্য পরিচালনা করুন।
           </p>
         </div>
 
@@ -469,8 +477,12 @@
             <div class="cyber-stat-value" id="statCoverageCount">0</div>
           </div>
           <div class="cyber-stat-box">
-            <div class="cyber-stat-label">Gallery Photos</div>
-            <div class="cyber-stat-value" id="statGalleryCount">0</div>
+            <div class="cyber-stat-label">Upcoming Areas</div>
+            <div class="cyber-stat-value" id="statUpcomingCount">0</div>
+          </div>
+          <div class="cyber-stat-box">
+            <div class="cyber-stat-label">Smart FAQs</div>
+            <div class="cyber-stat-value" id="statFaqCount">0</div>
           </div>
         </div>
 
@@ -488,7 +500,23 @@
             <div class="cyber-tile-icon">📍</div>
             <div>
               <div style="font-weight: 700; font-size: 14.5px;">Add Coverage</div>
-              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">কভারেজ এলাকা যোগ ও ম্যানেজ করুন</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">বর্তমান কভারেজ এলাকা যোগ ও এডিট</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('upcoming')">
+            <div class="cyber-tile-icon">🚀</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">Upcoming Coverage</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">শীঘ্রই চালু হবে এমন এলাকা যুক্ত ও এডিট</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('faq')">
+            <div class="cyber-tile-icon">❓</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">Smart FAQ</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Public IP, স্পিড টিপস ও প্রশ্নোত্তর</div>
             </div>
           </button>
 
@@ -569,7 +597,7 @@
         <div class="admin-list scrollable-admin-list" id="packageList"></div>
       </section>
 
-      <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট -->
+      <!-- ৩. বর্তমান কভারেজ লোকেশন ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="coverage" style="display: none;">
         <div class="section-top-bar">
           <h2 style="margin: 0;">Coverage Location Management</h2>
@@ -590,7 +618,50 @@
         <div class="admin-list scrollable-admin-list" id="coverageList"></div>
       </section>
 
-      <!-- ৪. নতুন কাস্টমার ম্যানেজমেন্ট -->
+      <!-- ৪. আপকামিং কভারেজ এলাকা ম্যানেজমেন্ট -->
+      <section class="panel" data-admin-section="upcoming" style="display: none;">
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">Upcoming Coverage Area</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
+        <p class="muted">খুব শীঘ্রই যেসব এলাকায় সংযোগ চালু হবে, সেগুলো যুক্ত, এডিট বা ডিলিট করুন।</p>
+        <form id="upcomingForm" class="admin-form">
+          <input name="id" type="hidden">
+          <label>আপকামিং এলাকার নাম<input name="name" required placeholder="যেমন: Padua, Chunati"></label>
+          <label>সম্ভাব্য সময় / স্ট্যাটাস নোট<input name="eta" placeholder="যেমন: শীঘ্রই আসছে / ফাইবার কাজ চলছে"></label>
+          <div class="admin-actions">
+            <button class="btn" id="upcomingSave" type="submit">Add Upcoming Area</button>
+            <button class="danger" type="button" id="upcomingCancel" hidden>এডিট বাতিল</button>
+          </div>
+        </form>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">আপকামিং এলাকার তালিকা</h3>
+        <div class="admin-list scrollable-admin-list" id="upcomingList"></div>
+      </section>
+
+      <!-- ৫. স্মার্ট FAQ ম্যানেজমেন্ট (Public IP, স্পিড টিপস ও অন্যান্য) -->
+      <section class="panel" data-admin-section="faq" style="display: none;">
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">Smart FAQ Management</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
+        <p class="muted">Public IP, রাউটার/ONU স্পিড টিপস ও গ্রাহকদের দরকারি প্রশ্নোত্তর যুক্ত, এডিট বা ডিলিট করুন।</p>
+        <form id="faqForm" class="admin-form">
+          <input name="id" type="hidden">
+          <label>ক্যাটাগরি<input name="category" placeholder="যেমন: Public IP, Speed & Router, Billing"></label>
+          <label>প্রশ্ন<input name="question" required placeholder="যেমন: Public IP কী এবং কেন প্রয়োজন?"></label>
+          <label>উত্তর<textarea name="answer" rows="4" required placeholder="বিস্তারিত ও সহজ উত্তর লিখুন..."></textarea></label>
+          <div class="admin-actions">
+            <button class="btn" id="faqSave" type="submit">FAQ যুক্ত করুন</button>
+            <button class="danger" type="button" id="faqCancel" hidden>এডিট বাতিল</button>
+          </div>
+        </form>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">বর্তমান FAQ তালিকা</h3>
+        <div class="admin-list scrollable-admin-list" id="faqList"></div>
+      </section>
+
+      <!-- ৬. নতুন কাস্টমার ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="customers" style="display: none;">
         <div class="section-top-bar">
           <h2 style="margin: 0;">নতুন কাস্টমার যুক্ত করুন</h2>
@@ -609,7 +680,7 @@
         </form>
       </section>
 
-      <!-- ৫. গ্যালারি ম্যানেজমেন্ট -->
+      <!-- ৭. গ্যালারি ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="gallery" style="display: none;">
         <div class="section-top-bar">
           <h2 style="margin: 0;">গ্যালারিতে ছবি যুক্ত করুন</h2>
@@ -625,7 +696,7 @@
         <div class="admin-list scrollable-admin-list" id="galleryList"></div>
       </section>
 
-      <!-- ৬. ডেটা ব্যাকআপ ও রিস্টোর -->
+      <!-- ৮. ডেটা ব্যাকআপ ও রিস্টোর -->
       <section class="panel" data-admin-section="backup" style="display: none;">
         <div class="section-top-bar">
           <h2 style="margin: 0;">ডেটা ব্যাকআপ ও রিস্টোর</h2>
