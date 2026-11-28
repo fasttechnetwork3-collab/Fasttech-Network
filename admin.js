@@ -1,70 +1,3 @@
-const ADMIN_PASSWORD = "775481";
-const ACTIVE_TAB_KEY = "fasttechActiveAdminTab";
-
-function checkAdminPassword(e) {
-    if (e) e.preventDefault();
-    const inputField = document.getElementById("adminPassInput");
-    if (!inputField) return false;
-
-    const enteredPass = inputField.value.trim();
-    if (enteredPass === ADMIN_PASSWORD) {
-        sessionStorage.setItem("isAdminAuthenticated", "true");
-        const errEl = document.getElementById("loginError");
-        if (errEl) errEl.style.display = "none";
-        showAdminPanel();
-    } else {
-        const errEl = document.getElementById("loginError");
-        if (errEl) errEl.style.display = "block";
-    }
-    return false;
-}
-
-function showAdminPanel() {
-    const loginSec = document.getElementById("loginSection");
-    const adminCont = document.getElementById("adminContent");
-    if (loginSec) loginSec.style.display = "none";
-    if (adminCont) adminCont.style.display = "block";
-
-    const savedTab = sessionStorage.getItem(ACTIVE_TAB_KEY) || "dashboard";
-    switchAdminTab(savedTab);
-}
-
-function logoutAdmin() {
-    sessionStorage.removeItem("isAdminAuthenticated");
-    sessionStorage.removeItem(ACTIVE_TAB_KEY);
-    location.reload();
-}
-
-function switchAdminTab(tabName) {
-    if (!tabName) return;
-    sessionStorage.setItem(ACTIVE_TAB_KEY, tabName);
-
-    const tabButtons = document.querySelectorAll("[data-admin-tab]");
-    tabButtons.forEach(btn => {
-        const isActive = btn.dataset.adminTab === tabName;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", isActive ? "true" : "false");
-    });
-
-    const sections = document.querySelectorAll("[data-admin-section]");
-    sections.forEach(sec => {
-        const isTarget = sec.dataset.adminSection === tabName;
-        sec.style.display = isTarget ? "block" : "none";
-        sec.classList.toggle("active", isTarget);
-    });
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function setupAdminTabs() {
-    const tabButtons = document.querySelectorAll("[data-admin-tab]");
-    tabButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-            switchAdminTab(btn.dataset.adminTab);
-        });
-    });
-}
-
 const SUPABASE_URL = 'https://ojfessfzctevkwzcfzse.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qZmVzc2Z6Y3Rldmt3emNmenNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMDU1MDgsImV4cCI6MjEwOTY4MTUwOH0.LAThwMaMDNL3JOUvYkQctCtT9u2FnsaM2vtPWUWtky8';
 
@@ -270,16 +203,7 @@ function draw() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    setupAdminTabs();
-    if (sessionStorage.getItem("isAdminAuthenticated") === "true") {
-        showAdminPanel();
-    }
     loadAdminDataFromSupabase();
-
-    const loginForm = document.getElementById('adminLoginForm');
-    if (loginForm) {
-        loginForm.addEventListener('submit', checkAdminPassword);
-    }
 
     const coverageSearch = document.getElementById('coverageSearch');
     if (coverageSearch) {
