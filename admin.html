@@ -4,56 +4,139 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Admin Panel | FastTech Network</title>
+  <link rel="icon" type="image/jpeg" href="assets/Fasttech-logo.jpg">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* অ্যাডমিন মেনু ট্যাব ও ক্লিন লেআউট স্টাইল */
+    .admin-tabs-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px;
+      margin: 20px 0 24px 0;
+      background: rgba(5, 11, 20, 0.85);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      scrollbar-width: thin;
+    }
+    .admin-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .admin-tab-btn:hover {
+      border-color: #00d4ff;
+      color: #ffffff;
+      background: rgba(0, 212, 255, 0.12);
+    }
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #00d4ff, #0284c7);
+      color: #030712;
+      border-color: #00d4ff;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
+    }
+    .admin-single-view {
+      max-width: 780px;
+      margin: 0 auto 40px auto;
+    }
+    .admin-single-view > .panel {
+      width: 100%;
+    }
+    .scrollable-admin-list {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 14px;
+    }
+    .search-box-input {
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      background: #050b14;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box-input:focus {
+      border-color: #00d4ff;
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+    }
+  </style>
 </head>
 <body>
 
-<!-- ১. পাসওয়ার্ড লগইন সেকশন (লগইন না করা পর্যন্ত এটি দেখাবে) -->
-<div id="loginSection" style="max-width: 420px; margin: 60px auto; padding: 30px; border: 1px solid #e1e8ed; border-radius: 12px; text-align: center; background: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.08); font-family: inherit;">
-  <div style="margin-bottom: 20px;">
-    <img src="assets/fasttech-logo.jpg" alt="FastTech Logo" style="height: 50px; border-radius: 6px; margin-bottom: 10px;">
-    <h2 style="margin: 0; color: #1a202c; font-size: 22px;">FastTech Admin Access</h2>
-    <p style="color: #718096; font-size: 14px; margin-top: 5px;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন</p>
+<!-- ১. পাসওয়ার্ড লগইন সেকশন -->
+<div id="loginSection" style="max-width: 420px; margin: 70px auto; padding: 32px; border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 16px; text-align: center; background: #07101f; box-shadow: 0 15px 35px rgba(0,0,0,0.6); font-family: inherit;">
+  <div style="margin-bottom: 22px;">
+    <img src="assets/Fasttech-logo.jpg" onerror="this.src='assets/fasttech-logo.jpg'" alt="FastTech Logo" style="height: 52px; border-radius: 8px; margin-bottom: 12px; border: 1px solid rgba(0, 212, 255, 0.4); padding: 3px;">
+    <h2 style="margin: 0; color: #ffffff; font-size: 22px;">FastTech Admin Access</h2>
+    <p style="color: #94a3b8; font-size: 13.5px; margin-top: 6px;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন</p>
   </div>
   
   <form onsubmit="checkAdminPassword(event)">
-    <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required style="width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 15px; outline: none;">
+    <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required style="width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid rgba(0, 212, 255, 0.35); border-radius: 8px; background: #030712; color: #ffffff; box-sizing: border-box; font-size: 15px; outline: none;">
     <button type="submit" class="btn" style="width: 100%; padding: 12px; cursor: pointer; font-size: 15px; font-weight: bold;">Login</button>
   </form>
   
-  <p id="loginError" style="color: #e53e3e; display: none; margin-top: 15px; font-weight: 600; font-size: 14px;">ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</p>
+  <p id="loginError" style="color: #ff4d4d; display: none; margin-top: 15px; font-weight: 600; font-size: 13.5px;">ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</p>
 </div>
 
-<!-- ২. মূল অ্যাডমিন প্যানেল কন্টেন্ট (লগইন না করা পর্যন্ত লুকানো থাকবে) -->
+<!-- ২. মূল অ্যাডমিন প্যানেল কন্টেন্ট -->
 <div id="adminContent" style="display: none;">
   <header class="header">
     <div class="wrap nav">
       <a class="brand" href="index.html">
-        <img id="adminLogo" src="assets/fasttech-logo.jpg" alt="FastTech">
+        <img id="adminLogo" src="assets/Fasttech-logo.jpg" onerror="this.src='assets/fasttech-logo.jpg'" alt="FastTech">
         <span>FASTTECH <small>ADMIN CONTROL CENTER</small></span>
       </a>
-      <div>
-        <a class="btn btn-small" href="index.html" style="margin-right: 10px;">ওয়েবসাইট দেখুন ↗</a>
-        <button class="btn btn-small danger" onclick="logoutAdmin()">লগআউট</button>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <a class="btn btn-small" href="index.html">ওয়েবসাইট দেখুন ↗</a>
+        <button class="btn btn-small danger" type="button" onclick="logoutAdmin()">লগআউট</button>
       </div>
     </div>
   </header>
 
-  <section class="inner-hero">
+  <section class="inner-hero" style="padding-bottom: 20px;">
     <div class="wrap">
       <span class="eyebrow">WEBSITE CONTENT MANAGER</span>
       <h1>Admin <em>Control Panel</em></h1>
-      <p class="muted">ওয়েবসাইটের লেখা, লোগো, ব্যানার, প্যাকেজ ও ছবি পরিচালনা করুন।</p>
+      <p class="muted">নিচের মেনু থেকে যেকোনো অপশন সিলেক্ট করে তথ্য যুক্ত বা পরিবর্তন করুন।</p>
     </div>
   </section>
 
   <main class="wrap admin-wrap">
-    <div class="warning"><b>ক্লাউড সিঙ্ক সক্রিয়:</b> এই প্যানেল থেকে পরিবর্তন করলে তা সরাসরি Supabase ক্লাউডে সেভ হবে এবং পৃথিবীর যেকোনো প্রান্ত থেকে লাইভ সাইটে দেখা যাবে।</div>
-    <div class="admin-grid">
+    <div class="warning"><b>ক্লাউড সিঙ্ক সক্রিয়:</b> এই প্যানেল থেকে পরিবর্তন করলে তা সরাসরি Supabase ক্লাউডে সেভ হবে এবং লাইভ সাইটে দেখা যাবে।</div>
+
+    <!-- মেনু / ট্যাব বাটন লিস্ট -->
+    <nav class="admin-tabs-bar" aria-label="Admin Sections">
+      <button type="button" class="admin-tab-btn active" data-admin-tab="brand">🌐 ব্র্যান্ড ও সাইট</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="packages">📦 Add Package</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="coverage">📍 Add Coverage</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="customers">👤 নতুন কাস্টমার</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="gallery">🖼️ গ্যালারি</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="backup">💾 ব্যাকআপ ও রিস্টোর</button>
+    </nav>
+
+    <!-- সিলেক্ট করা ট্যাবের সেকশন কন্টেইনার -->
+    <div class="admin-single-view">
       
       <!-- ১. ব্র্যান্ড ও ওয়েবসাইট -->
-      <section class="panel">
-        <h2>ব্র্যান্ড ও ওয়েবসাইট</h2>
+      <section class="panel" data-admin-section="brand">
+        <h2>ব্র্যান্ড ও ওয়েবসাইট তথ্য</h2>
         <form id="settingsForm" class="admin-form">
           <label>প্রতিষ্ঠানের নাম<input name="name" required></label>
           <label>হোমপেজের পরিচিতি<textarea name="heroText" rows="3"></textarea></label>
@@ -63,25 +146,13 @@
           <label>সাপোর্ট সময়<input name="hours"></label>
           <label>লোগো পরিবর্তন<input name="logo" type="file" accept="image/*"></label>
           <label>Hero Banner ছবি<input name="heroImage" type="file" accept="image/*"></label>
-          <button class="btn">তথ্য সংরক্ষণ করুন</button>
+          <button class="btn" type="submit">তথ্য সংরক্ষণ করুন</button>
         </form>
-       <!-- লোগো প্রিভিউ ও ডিলিট সেকশন -->
-<div style="margin-top: 15px;">
-    <div id="logoPreviewContainer" style="margin-bottom: 10px;">
-        <img id="currentLogoPreview" src="assets/Fasttech-logo.jpg" alt="Logo Preview" style="max-width: 200px; height: auto; border-radius: 6px; border: 1.5px solid rgba(0, 212, 255, 0.6); box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);">
-    </div>
-    <button type="button" id="deleteLogoBtn" class="btn btn-danger" style="background: #ff4d4d; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">লোগো ডিলিট করুন</button>
-</div>
-
-<!-- লোগো প্রিভিউ বক্স -->
-<div class="logo-preview-container" style="margin-top: 10px;">
-    <img id="currentLogoPreview" src="assets/Fasttech-logo.jpg" alt="Logo Preview" style="height: 50px; border-radius: 4px; border: 1px solid rgba(0,212,255,0.4);">
-</div>
-        <div class="admin-previews" id="brandPreviews"></div>
+        <div class="admin-previews" id="brandPreviews" style="margin-top: 15px;"></div>
       </section>
 
-      <!-- ২. প্যাকেজ ম্যানেজমেন্ট -->
-      <section class="panel">
+      <!-- ২. প্যাকেজ ম্যানেজমেন্ট (Add Package) -->
+      <section class="panel" data-admin-section="packages" style="display: none;">
         <h2 id="packageFormTitle">নতুন প্যাকেজ যোগ করুন</h2>
         <form id="packageForm" class="admin-form">
           <input name="id" type="hidden">
@@ -91,30 +162,35 @@
           <label>বিবরণ<input name="desc" placeholder="প্যাকেজের সংক্ষিপ্ত বিবরণ"></label>
           <label>প্যাকেজের ছবি<input name="image" type="file" accept="image/*"></label>
           <div class="admin-actions">
-            <button class="btn" id="packageSave">প্যাকেজ যোগ করুন</button>
+            <button class="btn" id="packageSave" type="submit">প্যাকেজ যোগ করুন</button>
             <button class="danger" type="button" id="cancelEdit" hidden>এডিট বাতিল</button>
           </div>
         </form>
-        <div class="admin-list" id="packageList"></div>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">বর্তমান প্যাকেজ তালিকা</h3>
+        <div class="admin-list scrollable-admin-list" id="packageList"></div>
       </section>
 
-      <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট -->
-      <section class="panel">
+      <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট (Add Coverage) -->
+      <section class="panel" data-admin-section="coverage" style="display: none;">
         <h2>Coverage Location Management</h2>
         <p class="muted">ওয়েবসাইটের Coverage Section-এ দেখানোর জন্য এলাকার নাম যোগ, সম্পাদনা বা মুছে ফেলুন।</p>
         <form id="coverageForm" class="admin-form">
           <input name="id" type="hidden">
           <label>এলাকার নাম<input name="name" required placeholder="যেমন: Amirabad, Lohagara"></label>
           <div class="admin-actions">
-            <button class="btn" id="coverageSave">Add Location</button>
+            <button class="btn" id="coverageSave" type="submit">Add Location</button>
             <button class="danger" type="button" id="coverageCancel" hidden>এডিট বাতিল</button>
           </div>
         </form>
-        <div class="admin-list" id="coverageList"></div>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 4px;">যুক্ত করা এলাকাসমূহ</h3>
+        <input type="text" id="coverageSearch" class="search-box-input" placeholder="🔍 এলাকার নাম লিখে খুঁজুন...">
+        <div class="admin-list scrollable-admin-list" id="coverageList"></div>
       </section>
 
-      <!-- ৪. নতুন কাস্টমার ম্যানেজমেন্ট (ডাটাবেজে যুক্ত করার ফর্ম) -->
-      <section class="panel">
+      <!-- ৪. নতুন কাস্টমার ম্যানেজমেন্ট -->
+      <section class="panel" data-admin-section="customers" style="display: none;">
         <h2>নতুন কাস্টমার যুক্ত করুন</h2>
         <p class="muted">সরাসরি Supabase ডাটাবেজে নতুন গ্রাহকের তথ্য এন্ট্রি করুন।</p>
         <form id="addCustomerForm" class="admin-form">
@@ -125,44 +201,30 @@
           <label>প্যাকেজ<input type="text" id="newCustPackage" required placeholder="Flash (100 Mbps)"></label>
           <label>মাসিক বিল (টাকার পরিমাণ)<input type="text" id="newCustBill" required placeholder="৳1000"></label>
           <label>ঠিকানা<input type="text" id="newCustAddress" required placeholder="এলাকা বা ঠিকানা"></label>
-          <button class="btn" style="width:100%; margin-top:10px;">ডাটাবেজে কাস্টমার সেভ করুন</button>
+          <button class="btn" type="submit" style="width:100%; margin-top:10px;">ডাটাবেজে কাস্টমার সেভ করুন</button>
         </form>
       </section>
 
       <!-- ৫. গ্যালারি ম্যানেজমেন্ট -->
-      <section class="panel">
+      <section class="panel" data-admin-section="gallery" style="display: none;">
         <h2>গ্যালারিতে ছবি যুক্ত করুন</h2>
         <form id="galleryForm" class="admin-form">
-          <label>ছবির শিরোনাম<input name="title" required></label>
+          <label>ছবির শিরোনাম<input name="title" required placeholder="যেমন: Fiber Network Setup"></label>
           <label>এক বা একাধিক ছবি নির্বাচন<input name="images" type="file" accept="image/*" multiple required></label>
-          <button class="btn">গ্যালারিতে যোগ করুন</button>
+          <button class="btn" type="submit">গ্যালারিতে যোগ করুন</button>
         </form>
-        <div class="admin-list" id="galleryList"></div>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">গ্যালারি ছবির তালিকা</h3>
+        <div class="admin-list scrollable-admin-list" id="galleryList"></div>
       </section>
-      <!-- গ্যালারিতে ছবি ম্যানেজমেন্ট ও ডিলিট লিস্ট -->
-<div class="admin-section" style="margin-top: 20px;">
-    <h3 style="font-size: 16px; color: #00d4ff; margin-bottom: 10px;">গ্যালারি ছবি ম্যানেজমেন্ট</h3>
-    <div id="adminGalleryList" style="display: flex; flex-direction: column; gap: 10px;">
-        <!-- ডাইনামিকভাবে আপলোড করা গ্যালারি আইটেমগুলো এখানে লুপ হয়ে আসবে -->
-        <div class="gallery-item-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="assets/gallery-sample.jpg" alt="Gallery" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
-                <span style="font-size: 13px; color: #fff;">Network Installation</span>
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn-delete-gallery" data-id="1" style="background: #ff4d4d; color: #white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;">Delete</button>
-            </div>
-        </div>
-    </div>
-</div>
 
       <!-- ৬. ডেটা ব্যাকআপ ও রিস্টোর -->
-      <section class="panel">
+      <section class="panel" data-admin-section="backup" style="display: none;">
         <h2>ডেটা ব্যাকআপ ও রিস্টোর</h2>
         <p class="muted">আপনার বর্তমান ওয়েবসাইটের তথ্য JSON ফাইলে ডাউনলোড করুন। প্রয়োজনে পরে Restore করতে পারবেন।</p>
         <button class="btn" id="backup" type="button">Backup Download</button>
-        <label class="admin-form" style="margin-top: 15px;">Backup Restore<input id="restore" type="file" accept="application/json"></label>
-        <button class="danger" id="reset" type="button" style="margin-top: 15px; width: 100%;">ডেমো ডেটা রিসেট</button>
+        <label class="admin-form" style="margin-top: 18px;">Backup Restore<input id="restore" type="file" accept="application/json"></label>
+        <button class="danger" id="reset" type="button" style="margin-top: 18px; width: 100%;">ডেমো ডেটা রিসেট</button>
       </section>
 
     </div>
@@ -176,7 +238,6 @@
   </footer>
 </div>
 
-<!-- আপনার মূল admin.js ফাইলটি এখানে কানেক্ট করা আছে তা নিশ্চিত করুন -->
 <script src="admin.js"></script>
 </body>
 </html>
