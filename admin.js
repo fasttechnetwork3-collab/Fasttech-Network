@@ -1,22 +1,26 @@
-const ADMIN_PASSWORD = "775481"; 
+const ADMIN_PASSWORD = "775481";
+const ACTIVE_TAB_KEY = "fasttechActiveAdminTab";
 
 // পেজ লোড হলে চেক করবে আগে লগইন করা আছে কিনা
 document.addEventListener("DOMContentLoaded", () => {
+    setupAdminTabs();
     if (sessionStorage.getItem("isAdminAuthenticated") === "true") {
         showAdminPanel();
     }
     loadAdminDataFromSupabase();
 });
 
-// পাসওয়ার্ড যাচাই করার ফংশন (HTML এর onsubmit="checkAdminPassword(event)" এর জন্য)
+// পাসওয়ার্ড যাচাই করার ফাংশন (HTML এর onsubmit="checkAdminPassword(event)" এর জন্য)
 function checkAdminPassword(e) {
     if (e) e.preventDefault();
     const inputField = document.getElementById("adminPassInput");
     if (!inputField) return;
-    
+
     const enteredPass = inputField.value.trim();
     if (enteredPass === ADMIN_PASSWORD) {
         sessionStorage.setItem("isAdminAuthenticated", "true");
+        const errEl = document.getElementById("loginError");
+        if (errEl) errEl.style.display = "none";
         showAdminPanel();
     } else {
         const errEl = document.getElementById("loginError");
@@ -24,18 +28,60 @@ function checkAdminPassword(e) {
     }
 }
 
-// অ্যাডমিন প্যানেল দেখানোর ফংশন
+// অ্যাডমিন প্যানেল দেখানোর ফাংশন
 function showAdminPanel() {
     const loginSec = document.getElementById("loginSection");
     const adminCont = document.getElementById("adminContent");
     if (loginSec) loginSec.style.display = "none";
     if (adminCont) adminCont.style.display = "block";
+
+    const savedTab = sessionStorage.getItem(ACTIVE_TAB_KEY) || getFirstTabName();
+    if (savedTab) switchAdminTab(savedTab);
 }
 
-// লগআউট ফংশন
+// লগআউট ফাংশন
 function logoutAdmin() {
     sessionStorage.removeItem("isAdminAuthenticated");
+    sessionStorage.removeItem(ACTIVE_TAB_KEY);
     location.reload();
+}
+
+// -------------------------------------------------------------
+// মেনু / ট্যাব ম্যানেজমেন্ট (ক্লিক করলে নির্দিষ্ট সেকশন খুলবে)
+// -------------------------------------------------------------
+function getFirstTabName() {
+    const firstBtn = document.querySelector("[data-admin-tab]");
+    if (firstBtn) return firstBtn.dataset.adminTab;
+    const firstSec = document.querySelector("[data-admin-section]");
+    return firstSec ? firstSec.dataset.adminSection : null;
+}
+
+function switchAdminTab(tabName) {
+    if (!tabName) return;
+    sessionStorage.setItem(ACTIVE_TAB_KEY, tabName);
+
+    const tabButtons = document.querySelectorAll("[data-admin-tab]");
+    tabButtons.forEach(btn => {
+        const isActive = btn.dataset.adminTab === tabName;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+
+    const sections = document.querySelectorAll("[data-admin-section]");
+    sections.forEach(sec => {
+        const isTarget = sec.dataset.adminSection === tabName;
+        sec.style.display = isTarget ? "block" : "none";
+        sec.classList.toggle("active", isTarget);
+    });
+}
+
+function setupAdminTabs() {
+    const tabButtons = document.querySelectorAll("[data-admin-tab]");
+    tabButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            switchAdminTab(btn.dataset.adminTab);
+        });
+    });
 }
 
 // -------------------------------------------------------------
@@ -96,7 +142,7 @@ const base = {
   heroText: 'বাসা, অফিস ও ব্যবসার জন্য স্থিতিশীল ব্রডব্যান্ড ইন্টারনেট এবং প্রয়োজনের সময় পাশে থাকা সাপোর্ট।',
   phone: '+880 1622492004',
   whatsapp: '8801622492004',
-  address: 'আমিরাবাদ, লোভাগড়া, চট্টগ্রাম',
+  address: 'আমিরাবাদ, লোহাগাড়া, চট্টগ্রাম',
   hours: 'প্রতিদিন ২৪ ঘণ্টা খোলা',
   logo: '',
   heroImage: '',
@@ -125,7 +171,7 @@ async function loadAdminDataFromSupabase() {
             .select('content')
             .eq('id', 1)
             .single();
-        
+
         if (error || !data || !data.content) {
             const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
             adminDataState = {...clone(base), ...saved};
@@ -169,7 +215,7 @@ function fileData(file) {
 
 function draw() {
     const d = get();
-    
+
     const f = document.getElementById('settingsForm');
     if (f) {
         ['name','heroText','phone','whatsapp','address','hours'].forEach(k => {
@@ -181,7 +227,7 @@ function draw() {
 
     const adminLogoEl = document.getElementById('adminLogo');
     if (adminLogoEl && d.logo) adminLogoEl.src = d.logo;
-    
+
     const previews = document.getElementById('brandPreviews');
     if (previews) {
         previews.innerHTML = `${d.logo ? `<img class="preview-img" src="${d.logo}" alt="Logo">` : ''}`;
@@ -189,7 +235,7 @@ function draw() {
 
     const pList = document.getElementById('packageList');
     if (pList) {
-        pList.innerHTML = (d.packages && d.packages.length > 0) 
+        pList.innerHTML = (d.packages && d.packages.length > 0)
             ? d.packages.map(p => `
                 <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; background:#050b14; border:1px solid rgba(38,92,148,0.3); padding:15px; border-radius:14px; margin-top:12px;">
                     <div>
@@ -200,37 +246,48 @@ function draw() {
                         <button type="button" class="btn btn-small" data-edit-package="${p.id}">Edit</button>
                         <button type="button" class="danger" data-del-package="${p.id}">মুছুন</button>
                     </div>
-                </div>`).join('') 
+                </div>`).join('')
             : '<p style="color:var(--muted); margin-top:10px;">এখনো কোনো প্যাকেজ নেই।</p>';
     }
 
     const cList = document.getElementById('coverageList');
     if (cList) {
-        cList.innerHTML = (d.coverageLocations && d.coverageLocations.length > 0) 
-            ? d.coverageLocations.map(loc => `
+        const searchInput = document.getElementById('coverageSearch');
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const locations = (d.coverageLocations || []).filter(loc =>
+            !query || String(loc.name || '').toLowerCase().includes(query)
+        );
+
+        cList.innerHTML = locations.length > 0
+            ? locations.map(loc => `
                 <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; background:#050b14; border:1px solid rgba(38,92,148,0.3); padding:15px; border-radius:14px; margin-top:12px;">
                     <div><b>${esc(loc.name)}</b></div>
                     <div style="display:flex; gap:8px;">
                         <button type="button" class="btn btn-small" data-edit-coverage="${loc.id}">Edit</button>
                         <button type="button" class="danger" data-del-coverage="${loc.id}">Delete</button>
                     </div>
-                </div>`).join('') 
+                </div>`).join('')
             : '<p style="color:var(--muted); margin-top:10px;">কোনো কভারেজ এলাকা নেই।</p>';
     }
 
     const gList = document.getElementById('galleryList');
     if (gList) {
-        gList.innerHTML = (d.gallery && d.gallery.length > 0) 
+        gList.innerHTML = (d.gallery && d.gallery.length > 0)
             ? d.gallery.map(g => `
                 <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; background:#050b14; border:1px solid rgba(38,92,148,0.3); padding:15px; border-radius:14px; margin-top:12px;">
                     <b>${esc(g.title)}</b>
                     <button type="button" class="danger" data-del-gallery="${g.id}">মুছুন</button>
-                </div>`).join('') 
+                </div>`).join('')
             : '<p style="color:var(--muted); margin-top:10px;">গ্যালারিতে কোনো ছবি নেই।</p>';
     }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const coverageSearch = document.getElementById('coverageSearch');
+    if (coverageSearch) {
+        coverageSearch.addEventListener('input', draw);
+    }
+
     const sf = document.getElementById('settingsForm');
     if (sf) {
         sf.onsubmit = async e => {
@@ -240,12 +297,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 ['name','heroText','phone','whatsapp','address','hours'].forEach(k => {
                     if (sf.elements[k]) d[k] = sf.elements[k].value.trim();
                 });
-                if (sf.logo.files[0]) d.logo = await fileData(sf.logo.files[0]);
-                if (sf.heroImage.files[0]) d.heroImage = await fileData(sf.heroImage.files[0]);
-                
+                if (sf.logo && sf.logo.files[0]) d.logo = await fileData(sf.logo.files[0]);
+                if (sf.heroImage && sf.heroImage.files[0]) d.heroImage = await fileData(sf.heroImage.files[0]);
+
                 await put(d);
-                sf.logo.value = ''; 
-                sf.heroImage.value = '';
+                if (sf.logo) sf.logo.value = '';
+                if (sf.heroImage) sf.heroImage.value = '';
                 draw();
                 alert('তথ্য সফলভাবে সংরক্ষিত ও ক্লাউডে সিঙ্ক হয়েছে!');
             } catch (err) { alert(err.message); }
@@ -258,9 +315,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pf.reset();
         pf.elements.id.value = '';
         const pTitle = document.getElementById('packageFormTitle');
-        if(pTitle) pTitle.textContent = 'নতুন প্যাকেজ যোগ করুন';
+        if (pTitle) pTitle.textContent = 'নতুন প্যাকেজ যোগ করুন';
         const pSave = document.getElementById('packageSave');
-        if(pSave) pSave.textContent = 'প্যাকেজ যোগ করুন';
+        if (pSave) pSave.textContent = 'প্যাকেজ যোগ করুন';
         const cancelBtn = document.getElementById('cancelEdit');
         if (cancelBtn) cancelBtn.hidden = true;
     }
@@ -272,15 +329,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 const d = get();
                 const id = pf.elements.id.value;
                 const old = d.packages.find(p => p.id == id);
-                const image = pf.image.files[0] ? await fileData(pf.image.files[0]) : (old?.image || '');
-                
-                const pObj = { 
-                    id: id ? Number(id) : Date.now(), 
-                    title: pf.title.value.trim(), 
-                    speed: pf.speed.value.trim(), 
-                    price: pf.price.value.trim(), 
-                    desc: pf.desc.value.trim(), 
-                    image 
+                const image = (pf.image && pf.image.files[0]) ? await fileData(pf.image.files[0]) : (old?.image || '');
+
+                const pObj = {
+                    id: id ? Number(id) : Date.now(),
+                    title: pf.title.value.trim(),
+                    speed: pf.speed.value.trim(),
+                    price: pf.price.value.trim(),
+                    desc: pf.desc.value.trim(),
+                    image
                 };
 
                 if (id) {
@@ -306,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cf.reset();
         cf.elements.id.value = '';
         const cSave = document.getElementById('coverageSave');
-        if(cSave) cSave.textContent = 'Add Location';
+        if (cSave) cSave.textContent = 'Add Location';
         const cancelBtn = document.getElementById('coverageCancel');
         if (cancelBtn) cancelBtn.hidden = true;
     }
@@ -358,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------
     // নতুন কাস্টমার ডাটাবেজে যুক্ত করার ফর্ম সাবমিট লজিক
     // -------------------------------------------------------------
-const addCustomerForm = document.getElementById('addCustomerForm');
+    const addCustomerForm = document.getElementById('addCustomerForm');
     if (addCustomerForm) {
         addCustomerForm.onsubmit = async function(e) {
             e.preventDefault();
@@ -447,47 +504,49 @@ const addCustomerForm = document.getElementById('addCustomerForm');
     }
 
     document.addEventListener('click', async e => {
-        const t = e.target;
+        const t = e.target.closest('button') || e.target;
         const d = get();
 
-        if (t.dataset.editPackage) {
+        if (t.dataset && t.dataset.editPackage) {
             const p = d.packages.find(x => x.id == t.dataset.editPackage);
             if (!p || !pf) return;
+            switchAdminTab('packages');
             pf.elements.id.value = p.id;
             pf.elements.title.value = p.title;
             pf.elements.speed.value = p.speed;
             pf.elements.price.value = p.price;
             pf.elements.desc.value = p.desc || '';
             const pTitle = document.getElementById('packageFormTitle');
-            if(pTitle) pTitle.textContent = 'প্যাকেজ সম্পাদনা করুন';
+            if (pTitle) pTitle.textContent = 'প্যাকেজ সম্পাদনা করুন';
             const pSave = document.getElementById('packageSave');
-            if(pSave) pSave.textContent = 'পরিবর্তন সংরক্ষণ';
+            if (pSave) pSave.textContent = 'পরিবর্তন সংরক্ষণ';
             const cancelBtn = document.getElementById('cancelEdit');
             if (cancelBtn) cancelBtn.hidden = false;
             window.scrollTo({ top: pf.offsetTop - 50, behavior: 'smooth' });
         }
 
-        if (t.dataset.delPackage) {
+        if (t.dataset && t.dataset.delPackage) {
             if (confirm('প্যাকেজটি মুছে ফেলতে চান?')) {
                 d.packages = d.packages.filter(p => p.id != t.dataset.delPackage);
                 await put(d);
                 draw();
             }
-            }
+        }
 
-        if (t.dataset.editCoverage) {
+        if (t.dataset && t.dataset.editCoverage) {
             const loc = (d.coverageLocations || []).find(x => String(x.id) === String(t.dataset.editCoverage));
             if (!loc || !cf) return;
+            switchAdminTab('coverage');
             cf.elements.id.value = loc.id;
             cf.elements.name.value = loc.name;
             const cSave = document.getElementById('coverageSave');
-            if(cSave) cSave.textContent = 'Update Location';
+            if (cSave) cSave.textContent = 'Update Location';
             const cancelBtn = document.getElementById('coverageCancel');
             if (cancelBtn) cancelBtn.hidden = false;
             window.scrollTo({ top: cf.offsetTop - 50, behavior: 'smooth' });
         }
 
-        if (t.dataset.delCoverage) {
+        if (t.dataset && t.dataset.delCoverage) {
             if (confirm('এলাকাটি মুছে ফেলতে চান?')) {
                 d.coverageLocations = (d.coverageLocations || []).filter(x => String(x.id) !== String(t.dataset.delCoverage));
                 await put(d);
@@ -495,7 +554,7 @@ const addCustomerForm = document.getElementById('addCustomerForm');
             }
         }
 
-        if (t.dataset.delGallery) {
+        if (t.dataset && t.dataset.delGallery) {
             if (confirm('ছবিটি মুছে ফেলতে চান?')) {
                 d.gallery = d.gallery.filter(g => g.id != t.dataset.delGallery);
                 await put(d);
