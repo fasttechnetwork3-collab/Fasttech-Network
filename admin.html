@@ -9,10 +9,10 @@
   <style>
     :root {
       --drawer-bg: #070e1a;
-      --drawer-border: rgba(0, 212, 255, 0.25);
+      --drawer-border: rgba(0, 212, 255, 0.28);
     }
 
-    /* টপ হেডারে হ্যামবার্গার বাটন */
+    /* টপ হেডারে স্পষ্ট হ্যামবার্গার বাটন */
     .admin-topbar-left {
       display: flex;
       align-items: center;
@@ -20,31 +20,32 @@
     }
 
     .hamburger-menu-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 212, 255, 0.35);
-      background: rgba(0, 212, 255, 0.08);
-      color: #ffffff;
+      border: 1.5px solid rgba(0, 212, 255, 0.55);
+      background: rgba(0, 212, 255, 0.12);
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.18);
       transition: 0.2s ease;
     }
 
     .hamburger-menu-btn:hover {
-      background: rgba(0, 212, 255, 0.18);
+      background: rgba(0, 212, 255, 0.24);
       border-color: #00d4ff;
     }
 
     .hamburger-menu-btn span {
       display: block;
-      width: 18px;
-      height: 2px;
-      background: #ffffff;
+      width: 20px;
+      height: 2.5px;
+      background: #00d4ff;
       border-radius: 2px;
     }
 
@@ -52,8 +53,8 @@
     .admin-drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(2px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
       z-index: 998;
       opacity: 0;
       visibility: hidden;
@@ -75,7 +76,7 @@
       height: 100vh;
       background: var(--drawer-bg);
       border-right: 1px solid var(--drawer-border);
-      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.75);
+      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.8);
       z-index: 999;
       transform: translateX(-100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -102,15 +103,15 @@
       font-size: 18px;
       font-weight: 700;
       color: #ffffff;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
     }
 
     .admin-drawer-close {
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
       color: #e2e8f0;
       font-size: 18px;
       line-height: 1;
@@ -121,7 +122,7 @@
     }
 
     .admin-drawer-close:hover {
-      background: rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.22);
       border-color: rgba(239, 68, 68, 0.5);
       color: #ffffff;
     }
@@ -156,19 +157,123 @@
     }
 
     .admin-drawer-item.active {
-      background: rgba(0, 212, 255, 0.14);
-      border-color: rgba(0, 212, 255, 0.4);
+      background: rgba(0, 212, 255, 0.15);
+      border-color: rgba(0, 212, 255, 0.45);
       color: #00d4ff;
     }
 
-    /* মূল সেকশন কন্টেইনার */
+    /* প্রিমিয়াম ড্যাশবোর্ড ওভারভিউ স্টাইল */
     .admin-single-view {
-      max-width: 780px;
+      max-width: 860px;
       margin: 18px auto 40px auto;
     }
 
     .admin-single-view > .panel {
       width: 100%;
+    }
+
+    .cyber-welcome-card {
+      background: radial-gradient(circle at top right, rgba(0, 212, 255, 0.16), rgba(7, 16, 31, 0.95) 60%);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cyber-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .cyber-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .cyber-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .cyber-stat-box {
+      background: rgba(7, 16, 31, 0.9);
+      border: 1px solid rgba(0, 212, 255, 0.22);
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .cyber-stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .cyber-stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #00d4ff;
+      line-height: 1.1;
+    }
+
+    .cyber-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .cyber-action-tile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(11, 22, 41, 0.85);
+      border: 1px solid rgba(0, 212, 255, 0.22);
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .cyber-action-tile:hover {
+      transform: translateY(-2px);
+      border-color: #00d4ff;
+      background: rgba(0, 212, 255, 0.1);
+      box-shadow: 0 8px 22px rgba(0, 212, 255, 0.16);
+    }
+
+    .cyber-tile-icon {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 11px;
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
     }
 
     .scrollable-admin-list {
@@ -228,7 +333,11 @@
       <button type="button" class="admin-drawer-close" onclick="closeAdminDrawer()" aria-label="Close Menu">✕</button>
     </div>
     <nav class="admin-drawer-nav">
-      <button type="button" class="admin-drawer-item active" data-admin-tab="brand">
+      <button type="button" class="admin-drawer-item active" data-admin-tab="dashboard">
+        <span>⚡</span>
+        <span>Dashboard Home</span>
+      </button>
+      <button type="button" class="admin-drawer-item" data-admin-tab="brand">
         <span>🌐</span>
         <span>ব্র্যান্ড ও সাইট</span>
       </button>
@@ -275,22 +384,93 @@
     </div>
   </header>
 
-  <section class="inner-hero" style="padding-bottom: 20px;">
-    <div class="wrap">
-      <span class="eyebrow">WEBSITE CONTENT MANAGER</span>
-      <h1>Admin <em>Control Panel</em></h1>
-      <p class="muted">ওপরের বাম কোণার মেনু থেকে যেকোনো অপশন সিলেক্ট করে কাজ করুন।</p>
-    </div>
-  </section>
-
   <main class="wrap admin-wrap">
-    <div class="warning"><b>ক্লাউড সিঙ্ক সক্রিয়:</b> এই প্যানেল থেকে পরিবর্তন করলে তা সরাসরি Supabase ক্লাউডে সেভ হবে এবং লাইভ সাইটে দেখা যাবে।</div>
-
-    <!-- সিলেক্ট করা ট্যাবের সেকশন কন্টেইনার -->
     <div class="admin-single-view">
+
+      <!-- ০. প্রিমিয়াম ড্যাশবোর্ড হোম (লগইন করার পর প্রথমে এটি দেখাবে) -->
+      <section data-admin-section="dashboard">
+        <div class="cyber-welcome-card">
+          <div class="cyber-status-pill">
+            <span class="cyber-pulse-dot"></span>
+            <span>SUPABASE CLOUD SYNC · ONLINE</span>
+          </div>
+          <h1 style="margin: 0 0 8px 0; font-size: 26px; color: #ffffff;">Welcome back, <span style="color: #00d4ff;">FastTech Admin</span></h1>
+          <p style="margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.6;">
+            ওপরের বাম কোণার মেনু (<b style="color:#00d4ff;">☰</b>) অথবা নিচের কুইক অ্যাকশন কার্ডগুলো থেকে আপনার নেটওয়ার্ক প্যাকেজ, কভারেজ এলাকা ও কাস্টমার তথ্য পরিচালনা করুন।
+          </p>
+        </div>
+
+        <!-- লাইভ স্ট্যাটিসটিক্স কার্ড -->
+        <div class="cyber-stats-grid">
+          <div class="cyber-stat-box">
+            <div class="cyber-stat-label">Active Packages</div>
+            <div class="cyber-stat-value" id="statPackagesCount">0</div>
+          </div>
+          <div class="cyber-stat-box">
+            <div class="cyber-stat-label">Coverage Areas</div>
+            <div class="cyber-stat-value" id="statCoverageCount">0</div>
+          </div>
+          <div class="cyber-stat-box">
+            <div class="cyber-stat-label">Gallery Photos</div>
+            <div class="cyber-stat-value" id="statGalleryCount">0</div>
+          </div>
+        </div>
+
+        <!-- কুইক অ্যাকশন মেনু কার্ডস -->
+        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: #00d4ff; margin-bottom: 12px;">Quick Control Modules</h3>
+        <div class="cyber-actions-grid">
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('packages')">
+            <div class="cyber-tile-icon">📦</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">Add Package</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">নতুন ইন্টারনেট প্যাকেজ যুক্ত বা এডিট</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('coverage')">
+            <div class="cyber-tile-icon">📍</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">Add Coverage</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">কভারেজ এলাকা যোগ ও ম্যানেজ করুন</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('customers')">
+            <div class="cyber-tile-icon">👤</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">নতুন কাস্টমার</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Supabase ডাটাবেজে গ্রাহক এন্ট্রি</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('brand')">
+            <div class="cyber-tile-icon">🌐</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">ব্র্যান্ড ও সাইট</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">লোগো, ব্যানার, ফোন ও ঠিকানা পরিবর্তন</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('gallery')">
+            <div class="cyber-tile-icon">🖼️</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">গ্যালারি</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">নেটওয়ার্ক প্রোজেক্টের ছবি আপলোড</div>
+            </div>
+          </button>
+
+          <button type="button" class="cyber-action-tile" onclick="switchAdminTab('backup')">
+            <div class="cyber-tile-icon">💾</div>
+            <div>
+              <div style="font-weight: 700; font-size: 14.5px;">ব্যাকআপ ও রিস্টোর</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">JSON ব্যাকআপ ডাউনলোড ও রিস্টোর</div>
+            </div>
+          </button>
+        </div>
+      </section>
       
       <!-- ১. ব্র্যান্ড ও ওয়েবসাইট -->
-      <section class="panel" data-admin-section="brand">
+      <section class="panel" data-admin-section="brand" style="display: none;">
         <h2>ব্র্যান্ড ও ওয়েবসাইট তথ্য</h2>
         <form id="settingsForm" class="admin-form">
           <label>প্রতিষ্ঠানের নাম<input name="name" required></label>
