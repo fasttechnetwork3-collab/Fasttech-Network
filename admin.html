@@ -168,7 +168,6 @@
       width: 100%;
     }
 
-    /* সেকশন হেডার ও Dashboard Home ব্যাক বাটন */
     .section-top-bar {
       display: flex;
       align-items: center;
@@ -328,7 +327,6 @@
       box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
     }
 
-    /* ১ম ছবির মতো নিচের ডান কোণায় Scroll-to-Top বাটন */
     .scroll-top-fab {
       position: fixed;
       right: 20px;
@@ -374,22 +372,20 @@
     <h2 style="margin: 0; color: #ffffff; font-size: 22px;">FastTech Admin Access</h2>
     <p style="color: #94a3b8; font-size: 13.5px; margin-top: 6px;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন</p>
   </div>
-  
-  <form id="adminLoginForm" onsubmit="return checkAdminPassword(event)">
+
+  <form id="adminLoginForm" onsubmit="return checkAdminPassword(event);">
     <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required style="width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid rgba(0, 212, 255, 0.35); border-radius: 8px; background: #030712; color: #ffffff; box-sizing: border-box; font-size: 15px; outline: none;">
-    <button type="submit" class="btn" style="width: 100%; padding: 12px; cursor: pointer; font-size: 15px; font-weight: bold;">Login</button>
+    <button type="submit" id="adminLoginBtn" onclick="return checkAdminPassword(event);" class="btn" style="width: 100%; padding: 12px; cursor: pointer; font-size: 15px; font-weight: bold;">Login</button>
   </form>
-  
+
   <p id="loginError" style="color: #ff4d4d; display: none; margin-top: 15px; font-weight: 600; font-size: 13.5px;">ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</p>
 </div>
 
 <!-- ২. মূল অ্যাডমিন প্যানেল কন্টেন্ট -->
 <div id="adminContent" style="display: none;">
 
-  <!-- স্লাইড মেনু ব্যাকড্রপ -->
   <div id="adminDrawerBackdrop" class="admin-drawer-backdrop" onclick="closeAdminDrawer()"></div>
 
-  <!-- স্লাইড মেনু ড্রয়ার -->
   <aside id="adminSlideDrawer" class="admin-slide-drawer" aria-label="Admin Slide Menu">
     <div class="admin-drawer-header">
       <span class="admin-drawer-title">Menu</span>
@@ -599,3 +595,165 @@
         <div class="section-top-bar">
           <h2 style="margin: 0;">নতুন কাস্টমার যুক্ত করুন</h2>
           <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
+        <p class="muted">সরাসরি Supabase ডাটাবেজে নতুন গ্রাহকের তথ্য এন্ট্রি করুন।</p>
+        <form id="addCustomerForm" class="admin-form">
+          <label>কাস্টমার আইডি (যেমন: 101)<input type="text" id="newCustId" required placeholder="আইডি লিখুন"></label>
+          <label>মোবাইল নম্বর<input type="text" id="newCustPhone" required placeholder="016XXXXXXXX"></label>
+          <label>কাস্টমারের নাম<input type="text" id="newCustName" required placeholder="পূর্ণ নাম"></label>
+          <label>পাসওয়ার্ডের জন্য নামের শেষের অংশ<input type="text" id="newCustLastName" required placeholder="যেমন: মামুন"></label>
+          <label>প্যাকেজ<input type="text" id="newCustPackage" required placeholder="Flash (100 Mbps)"></label>
+          <label>মাসিক বিল (টাকার পরিমাণ)<input type="text" id="newCustBill" required placeholder="৳1000"></label>
+          <label>ঠিকানা<input type="text" id="newCustAddress" required placeholder="এলাকা বা ঠিকানা"></label>
+          <button class="btn" type="submit" style="width:100%; margin-top:10px;">ডাটাবেজে কাস্টমার সেভ করুন</button>
+        </form>
+      </section>
+
+      <!-- ৫. গ্যালারি ম্যানেজমেন্ট -->
+      <section class="panel" data-admin-section="gallery" style="display: none;">
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">গ্যালারিতে ছবি যুক্ত করুন</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
+        <form id="galleryForm" class="admin-form">
+          <label>ছবির শিরোনাম<input name="title" required placeholder="যেমন: Fiber Network Setup"></label>
+          <label>এক বা একাধিক ছবি নির্বাচন<input name="images" type="file" accept="image/*" multiple required></label>
+          <button class="btn" type="submit">গ্যালারিতে যোগ করুন</button>
+        </form>
+        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
+        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">গ্যালারি ছবির তালিকা</h3>
+        <div class="admin-list scrollable-admin-list" id="galleryList"></div>
+      </section>
+
+      <!-- ৬. ডেটা ব্যাকআপ ও রিস্টোর -->
+      <section class="panel" data-admin-section="backup" style="display: none;">
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">ডেটা ব্যাকআপ ও রিস্টোর</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
+        <p class="muted">আপনার বর্তমান ওয়েবসাইটের তথ্য JSON ফাইলে ডাউনলোড করুন। প্রয়োজনে পরে Restore করতে পারবেন।</p>
+        <button class="btn" id="backup" type="button">Backup Download</button>
+        <label class="admin-form" style="margin-top: 18px;">Backup Restore<input id="restore" type="file" accept="application/json"></label>
+        <button class="danger" id="reset" type="button" style="margin-top: 18px; width: 100%;">ডেমো ডেটা রিসেট</button>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-bottom">
+      <span>FastTech Network Admin</span>
+      <a href="index.html">Home</a>
+    </div>
+  </footer>
+
+  <button type="button" id="scrollToTopBtn" class="scroll-top-fab" onclick="scrollAdminToTop()" aria-label="Scroll to top" title="উপরে যান">↑</button>
+</div>
+
+<script>
+  const ADMIN_PASS_CODE = "775481";
+  const ACTIVE_ADMIN_TAB_KEY = "fasttechActiveAdminTab";
+
+  function switchAdminTab(tabName) {
+    if (!tabName) return;
+    try { sessionStorage.setItem(ACTIVE_ADMIN_TAB_KEY, tabName); } catch (err) {}
+
+    document.querySelectorAll("[data-admin-tab]").forEach(btn => {
+      const isActive = btn.dataset.adminTab === tabName;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+
+    document.querySelectorAll("[data-admin-section]").forEach(sec => {
+      const isTarget = sec.dataset.adminSection === tabName;
+      sec.style.display = isTarget ? "block" : "none";
+      sec.classList.toggle("active", isTarget);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showAdminPanel() {
+    const loginSec = document.getElementById("loginSection");
+    const adminCont = document.getElementById("adminContent");
+    if (loginSec) loginSec.style.display = "none";
+    if (adminCont) adminCont.style.display = "block";
+
+    let savedTab = "dashboard";
+    try { savedTab = sessionStorage.getItem(ACTIVE_ADMIN_TAB_KEY) || "dashboard"; } catch (err) {}
+    switchAdminTab(savedTab);
+  }
+
+  function checkAdminPassword(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    const inputField = document.getElementById("adminPassInput");
+    const errEl = document.getElementById("loginError");
+    if (!inputField) return false;
+
+    const entered = inputField.value.trim();
+    if (entered === ADMIN_PASS_CODE) {
+      try { sessionStorage.setItem("isAdminAuthenticated", "true"); } catch (err) {}
+      if (errEl) errEl.style.display = "none";
+      showAdminPanel();
+    } else {
+      if (errEl) errEl.style.display = "block";
+    }
+    return false;
+  }
+
+  function logoutAdmin() {
+    try {
+      sessionStorage.removeItem("isAdminAuthenticated");
+      sessionStorage.removeItem(ACTIVE_ADMIN_TAB_KEY);
+    } catch (err) {}
+    location.reload();
+  }
+
+  function openAdminDrawer() {
+    const drawer = document.getElementById("adminSlideDrawer");
+    const backdrop = document.getElementById("adminDrawerBackdrop");
+    if (drawer) drawer.classList.add("open");
+    if (backdrop) backdrop.classList.add("open");
+  }
+
+  function closeAdminDrawer() {
+    const drawer = document.getElementById("adminSlideDrawer");
+    const backdrop = document.getElementById("adminDrawerBackdrop");
+    if (drawer) drawer.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function scrollAdminToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    let isAuth = false;
+    try { isAuth = sessionStorage.getItem("isAdminAuthenticated") === "true"; } catch (err) {}
+    if (isAuth) showAdminPanel();
+
+    document.querySelectorAll("[data-admin-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchAdminTab(btn.dataset.adminTab);
+        closeAdminDrawer();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeAdminDrawer();
+    });
+
+    const scrollBtn = document.getElementById("scrollToTopBtn");
+    window.addEventListener("scroll", () => {
+      if (!scrollBtn) return;
+      if (window.scrollY > 180) {
+        scrollBtn.classList.add("visible");
+      } else {
+        scrollBtn.classList.remove("visible");
+      }
+    }, { passive: true });
+  });
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
