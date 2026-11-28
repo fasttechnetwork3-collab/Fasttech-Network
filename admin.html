@@ -168,6 +168,37 @@
       width: 100%;
     }
 
+    /* সেকশন হেডার ও Dashboard Home ব্যাক বাটন */
+    .section-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background: rgba(0, 212, 255, 0.08);
+      color: #00d4ff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .back-home-btn:hover {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: #00d4ff;
+      color: #ffffff;
+    }
+
     .cyber-welcome-card {
       background: radial-gradient(circle at top right, rgba(0, 212, 255, 0.16), rgba(7, 16, 31, 0.95) 60%);
       border: 1px solid rgba(0, 212, 255, 0.35);
@@ -295,6 +326,42 @@
     .search-box-input:focus {
       border-color: #00d4ff;
       box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+    }
+
+    /* ১ম ছবির মতো নিচের ডান কোণায় Scroll-to-Top বাটন */
+    .scroll-top-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(125, 211, 252, 0.7);
+      background: linear-gradient(135deg, #00d4ff, #0284c7);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 950;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.45), 0 8px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+    }
+
+    .scroll-top-fab.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .scroll-top-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.7), 0 10px 24px rgba(0, 0, 0, 0.6);
     }
   </style>
 </head>
@@ -465,7 +532,10 @@
 
       <!-- ১. ব্র্যান্ড ও ওয়েবসাইট -->
       <section class="panel" data-admin-section="brand" style="display: none;">
-        <h2>ব্র্যান্ড ও ওয়েবসাইট তথ্য</h2>
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">ব্র্যান্ড ও ওয়েবসাইট তথ্য</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
         <form id="settingsForm" class="admin-form">
           <label>প্রতিষ্ঠানের নাম<input name="name" required></label>
           <label>হোমপেজের পরিচিতি<textarea name="heroText" rows="3"></textarea></label>
@@ -482,7 +552,10 @@
 
       <!-- ২. প্যাকেজ ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="packages" style="display: none;">
-        <h2 id="packageFormTitle">নতুন প্যাকেজ যোগ করুন</h2>
+        <div class="section-top-bar">
+          <h2 id="packageFormTitle" style="margin: 0;">নতুন প্যাকেজ যোগ করুন</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
         <form id="packageForm" class="admin-form">
           <input name="id" type="hidden">
           <label>প্যাকেজের নাম<input name="title" required placeholder="যেমন: Home Plus"></label>
@@ -502,7 +575,10 @@
 
       <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="coverage" style="display: none;">
-        <h2>Coverage Location Management</h2>
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">Coverage Location Management</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
+        </div>
         <p class="muted">ওয়েবসাইটের Coverage Section-এ দেখানোর জন্য এলাকার নাম যোগ, সম্পাদনা বা মুছে ফেলুন।</p>
         <form id="coverageForm" class="admin-form">
           <input name="id" type="hidden">
@@ -520,80 +596,6 @@
 
       <!-- ৪. নতুন কাস্টমার ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="customers" style="display: none;">
-        <h2>নতুন কাস্টমার যুক্ত করুন</h2>
-        <p class="muted">সরাসরি Supabase ডাটাবেজে নতুন গ্রাহকের তথ্য এন্ট্রি করুন।</p>
-        <form id="addCustomerForm" class="admin-form">
-          <label>কাস্টমার আইডি (যেমন: 101)<input type="text" id="newCustId" required placeholder="আইডি লিখুন"></label>
-          <label>মোবাইল নম্বর<input type="text" id="newCustPhone" required placeholder="016XXXXXXXX"></label>
-          <label>কাস্টমারের নাম<input type="text" id="newCustName" required placeholder="পূর্ণ নাম"></label>
-          <label>পাসওয়ার্ডের জন্য নামের শেষের অংশ<input type="text" id="newCustLastName" required placeholder="যেমন: মামুন"></label>
-          <label>প্যাকেজ<input type="text" id="newCustPackage" required placeholder="Flash (100 Mbps)"></label>
-          <label>মাসিক বিল (টাকার পরিমাণ)<input type="text" id="newCustBill" required placeholder="৳1000"></label>
-          <label>ঠিকানা<input type="text" id="newCustAddress" required placeholder="এলাকা বা ঠিকানা"></label>
-          <button class="btn" type="submit" style="width:100%; margin-top:10px;">ডাটাবেজে কাস্টমার সেভ করুন</button>
-        </form>
-      </section>
-
-      <!-- ৫. গ্যালারি ম্যানেজমেন্ট -->
-      <section class="panel" data-admin-section="gallery" style="display: none;">
-        <h2>গ্যালারিতে ছবি যুক্ত করুন</h2>
-        <form id="galleryForm" class="admin-form">
-          <label>ছবির শিরোনাম<input name="title" required placeholder="যেমন: Fiber Network Setup"></label>
-          <label>এক বা একাধিক ছবি নির্বাচন<input name="images" type="file" accept="image/*" multiple required></label>
-          <button class="btn" type="submit">গ্যালারিতে যোগ করুন</button>
-        </form>
-        <hr style="border: 0; border-top: 1px solid rgba(0,212,255,0.15); margin: 22px 0;">
-        <h3 style="font-size: 15px; color: #00d4ff; margin-bottom: 6px;">গ্যালারি ছবির তালিকা</h3>
-        <div class="admin-list scrollable-admin-list" id="galleryList"></div>
-      </section>
-
-      <!-- ৬. ডেটা ব্যাকআপ ও রিস্টোর -->
-      <section class="panel" data-admin-section="backup" style="display: none;">
-        <h2>ডেটা ব্যাকআপ ও রিস্টোর</h2>
-        <p class="muted">আপনার বর্তমান ওয়েবসাইটের তথ্য JSON ফাইলে ডাউনলোড করুন। প্রয়োজনে পরে Restore করতে পারবেন।</p>
-        <button class="btn" id="backup" type="button">Backup Download</button>
-        <label class="admin-form" style="margin-top: 18px;">Backup Restore<input id="restore" type="file" accept="application/json"></label>
-        <button class="danger" id="reset" type="button" style="margin-top: 18px; width: 100%;">ডেমো ডেটা রিসেট</button>
-      </section>
-
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-bottom">
-      <span>FastTech Network Admin</span>
-      <a href="index.html">Home</a>
-    </div>
-  </footer>
-</div>
-
-<script>
-  function openAdminDrawer() {
-    const drawer = document.getElementById("adminSlideDrawer");
-    const backdrop = document.getElementById("adminDrawerBackdrop");
-    if (drawer) drawer.classList.add("open");
-    if (backdrop) backdrop.classList.add("open");
-  }
-
-  function closeAdminDrawer() {
-    const drawer = document.getElementById("adminSlideDrawer");
-    const backdrop = document.getElementById("adminDrawerBackdrop");
-    if (drawer) drawer.classList.remove("open");
-    if (backdrop) backdrop.classList.remove("open");
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".admin-drawer-item[data-admin-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        closeAdminDrawer();
-      });
-    });
-
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeAdminDrawer();
-    });
-  });
-</script>
-<script src="admin.js"></script>
-</body>
-</html>
+        <div class="section-top-bar">
+          <h2 style="margin: 0;">নতুন কাস্টমার যুক্ত করুন</h2>
+          <button type="button" class="back-home-btn" onclick="switchAdminTab('dashboard')">← Dashboard Home</button>
