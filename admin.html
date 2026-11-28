@@ -12,7 +12,6 @@
       --drawer-border: rgba(0, 212, 255, 0.28);
     }
 
-    /* টপ হেডারে স্পষ্ট হ্যামবার্গার বাটন */
     .admin-topbar-left {
       display: flex;
       align-items: center;
@@ -49,7 +48,6 @@
       border-radius: 2px;
     }
 
-    /* স্লাইড ড্রয়ার ওভারলে */
     .admin-drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -66,7 +64,6 @@
       visibility: visible;
     }
 
-    /* বাঁ পাশ থেকে স্লাইড হয়ে আসা মেনু ড্রয়ার */
     .admin-slide-drawer {
       position: fixed;
       top: 0;
@@ -162,7 +159,6 @@
       color: #00d4ff;
     }
 
-    /* প্রিমিয়াম ড্যাশবোর্ড ওভারভিউ স্টাইল */
     .admin-single-view {
       max-width: 860px;
       margin: 18px auto 40px auto;
@@ -312,7 +308,7 @@
     <p style="color: #94a3b8; font-size: 13.5px; margin-top: 6px;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন</p>
   </div>
   
-  <form onsubmit="checkAdminPassword(event)">
+  <form id="adminLoginForm" onsubmit="return checkAdminPassword(event)">
     <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required style="width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid rgba(0, 212, 255, 0.35); border-radius: 8px; background: #030712; color: #ffffff; box-sizing: border-box; font-size: 15px; outline: none;">
     <button type="submit" class="btn" style="width: 100%; padding: 12px; cursor: pointer; font-size: 15px; font-weight: bold;">Login</button>
   </form>
@@ -387,7 +383,7 @@
   <main class="wrap admin-wrap">
     <div class="admin-single-view">
 
-      <!-- ০. প্রিমিয়াম ড্যাশবোর্ড হোম (লগইন করার পর প্রথমে এটি দেখাবে) -->
+      <!-- ০. প্রিমিয়াম ড্যাশবোর্ড হোম -->
       <section data-admin-section="dashboard">
         <div class="cyber-welcome-card">
           <div class="cyber-status-pill">
@@ -400,7 +396,6 @@
           </p>
         </div>
 
-        <!-- লাইভ স্ট্যাটিসটিক্স কার্ড -->
         <div class="cyber-stats-grid">
           <div class="cyber-stat-box">
             <div class="cyber-stat-label">Active Packages</div>
@@ -416,7 +411,6 @@
           </div>
         </div>
 
-        <!-- কুইক অ্যাকশন মেনু কার্ডস -->
         <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: #00d4ff; margin-bottom: 12px;">Quick Control Modules</h3>
         <div class="cyber-actions-grid">
           <button type="button" class="cyber-action-tile" onclick="switchAdminTab('packages')">
@@ -468,7 +462,7 @@
           </button>
         </div>
       </section>
-      
+
       <!-- ১. ব্র্যান্ড ও ওয়েবসাইট -->
       <section class="panel" data-admin-section="brand" style="display: none;">
         <h2>ব্র্যান্ড ও ওয়েবসাইট তথ্য</h2>
@@ -486,7 +480,7 @@
         <div class="admin-previews" id="brandPreviews" style="margin-top: 15px;"></div>
       </section>
 
-      <!-- ২. প্যাকেজ ম্যানেজমেন্ট (Add Package) -->
+      <!-- ২. প্যাকেজ ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="packages" style="display: none;">
         <h2 id="packageFormTitle">নতুন প্যাকেজ যোগ করুন</h2>
         <form id="packageForm" class="admin-form">
@@ -506,7 +500,7 @@
         <div class="admin-list scrollable-admin-list" id="packageList"></div>
       </section>
 
-      <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট (Add Coverage) -->
+      <!-- ৩. কভারেজ লোকেশন ম্যানেজমেন্ট -->
       <section class="panel" data-admin-section="coverage" style="display: none;">
         <h2>Coverage Location Management</h2>
         <p class="muted">ওয়েবসাইটের Coverage Section-এ দেখানোর জন্য এলাকার নাম যোগ, সম্পাদনা বা মুছে ফেলুন।</p>
