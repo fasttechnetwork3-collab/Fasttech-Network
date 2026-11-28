@@ -280,6 +280,15 @@ function draw() {
                 </div>`).join('')
             : '<p style="color:var(--muted); margin-top:10px;">গ্যালারিতে কোনো ছবি নেই।</p>';
     }
+
+    const statPkg = document.getElementById('statPackagesCount');
+    if (statPkg) statPkg.textContent = (d.packages || []).length;
+
+    const statCov = document.getElementById('statCoverageCount');
+    if (statCov) statCov.textContent = (d.coverageLocations || []).length;
+
+    const statGal = document.getElementById('statGalleryCount');
+    if (statGal) statGal.textContent = (d.gallery || []).length;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -423,143 +432,4 @@ document.addEventListener('DOMContentLoaded', () => {
             const newCustomer = {
                 id: document.getElementById('newCustId').value.trim(),
                 phone: document.getElementById('newCustPhone').value.trim(),
-                name: document.getElementById('newCustName').value.trim(),
-                last_name: document.getElementById('newCustLastName').value.trim().toLowerCase(),
-                package: document.getElementById('newCustPackage').value.trim(),
-                bill: document.getElementById('newCustBill').value.trim(),
-                address: document.getElementById('newCustAddress').value.trim(),
-                status: "Active"
-            };
-
-            try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/customers`, {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=representation'
-                    },
-                    body: JSON.stringify(newCustomer)
-                });
-
-                const resText = await response.text();
-                console.log("Server Response:", resText);
-
-                if (response.ok) {
-                    alert('সফলভাবে নতুন কাস্টমার ডাটাবেজে যুক্ত করা হয়েছে!');
-                    addCustomerForm.reset();
-                } else {
-                    alert('সেভ করতে সমস্যা হয়েছে। কনসোল (Console) চেক করুন।');
-                }
-            } catch (err) {
-                console.error(err);
-                alert('সার্ভারে সংযোগ স্থাপন করা সম্ভব হয়নি।');
-            }
-        };
-    }
-
-    const backupBtn = document.getElementById('backup');
-    if (backupBtn) {
-        backupBtn.onclick = () => {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(get(), null, 2));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", "fasttech_backup_" + Date.now() + ".json");
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-        };
-    }
-
-    const restoreInput = document.getElementById('restore');
-    if (restoreInput) {
-        restoreInput.onchange = e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async event => {
-                try {
-                    const parsed = JSON.parse(event.target.result);
-                    await put(parsed);
-                    draw();
-                    alert('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!');
-                } catch (err) {
-                    alert('রিস্টোর করতে সমস্যা হয়েছে: সঠিক JSON ফাইল দিন।');
-                }
-            };
-            reader.readAsText(file);
-        };
-    }
-
-    const resetBtn = document.getElementById('reset');
-    if (resetBtn) {
-        resetBtn.onclick = async () => {
-            if (confirm('আপনি কি নিশ্চিতভাবে সব ডেটা রিসেট করে ডিফল্টে ফিরিয়ে নিতে চান?')) {
-                await put(clone(base));
-                draw();
-                alert('ডেমো ডেটা রিসেট করা হয়েছে!');
-            }
-        };
-    }
-
-    document.addEventListener('click', async e => {
-        const t = e.target.closest('button') || e.target;
-        const d = get();
-
-        if (t.dataset && t.dataset.editPackage) {
-            const p = d.packages.find(x => x.id == t.dataset.editPackage);
-            if (!p || !pf) return;
-            switchAdminTab('packages');
-            pf.elements.id.value = p.id;
-            pf.elements.title.value = p.title;
-            pf.elements.speed.value = p.speed;
-            pf.elements.price.value = p.price;
-            pf.elements.desc.value = p.desc || '';
-            const pTitle = document.getElementById('packageFormTitle');
-            if (pTitle) pTitle.textContent = 'প্যাকেজ সম্পাদনা করুন';
-            const pSave = document.getElementById('packageSave');
-            if (pSave) pSave.textContent = 'পরিবর্তন সংরক্ষণ';
-            const cancelBtn = document.getElementById('cancelEdit');
-            if (cancelBtn) cancelBtn.hidden = false;
-            window.scrollTo({ top: pf.offsetTop - 50, behavior: 'smooth' });
-        }
-
-        if (t.dataset && t.dataset.delPackage) {
-            if (confirm('প্যাকেজটি মুছে ফেলতে চান?')) {
-                d.packages = d.packages.filter(p => p.id != t.dataset.delPackage);
-                await put(d);
-                draw();
-            }
-        }
-
-        if (t.dataset && t.dataset.editCoverage) {
-            const loc = (d.coverageLocations || []).find(x => String(x.id) === String(t.dataset.editCoverage));
-            if (!loc || !cf) return;
-            switchAdminTab('coverage');
-            cf.elements.id.value = loc.id;
-            cf.elements.name.value = loc.name;
-            const cSave = document.getElementById('coverageSave');
-            if (cSave) cSave.textContent = 'Update Location';
-            const cancelBtn = document.getElementById('coverageCancel');
-            if (cancelBtn) cancelBtn.hidden = false;
-            window.scrollTo({ top: cf.offsetTop - 50, behavior: 'smooth' });
-        }
-
-        if (t.dataset && t.dataset.delCoverage) {
-            if (confirm('এলাকাটি মুছে ফেলতে চান?')) {
-                d.coverageLocations = (d.coverageLocations || []).filter(x => String(x.id) !== String(t.dataset.delCoverage));
-                await put(d);
-                draw();
-            }
-        }
-
-        if (t.dataset && t.dataset.delGallery) {
-            if (confirm('ছবিটি মুছে ফেলতে চান?')) {
-                d.gallery = d.gallery.filter(g => g.id != t.dataset.delGallery);
-                await put(d);
-                draw();
-            }
-        }
-    });
-});
+                name: document.getElementById
