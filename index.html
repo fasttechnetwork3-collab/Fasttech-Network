@@ -10,14 +10,15 @@
 </head>
 <body>
     <!-- Animated Subtle Background Wave -->
-<div class="bg-wave-wrap" aria-hidden="true">
-    <svg class="bg-wave wave-1" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path fill="rgba(0, 212, 255, 0.06)" d="M0,160L80,176C160,192,320,224,480,213.3C640,203,800,149,960,138.7C1120,128,1280,160,1360,176L1440,192L1440,320L0,320Z"></path>
-    </svg>
-    <svg class="bg-wave wave-2" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path fill="rgba(0, 102, 255, 0.055)" d="M0,224L96,208C192,192,384,160,576,165.3C768,171,960,213,1152,218.7C1344,224,1440,192,1440,192L1440,320L0,320Z"></path>
-    </svg>
-</div>
+    <div class="bg-wave-wrap" aria-hidden="true">
+        <svg class="bg-wave wave-1" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="rgba(0, 212, 255, 0.06)" d="M0,160L80,176C160,192,320,224,480,213.3C640,203,800,149,960,138.7C1120,128,1280,160,1360,176L1440,192L1440,320L0,320Z"></path>
+        </svg>
+        <svg class="bg-wave wave-2" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="rgba(0, 102, 255, 0.055)" d="M0,224L96,208C192,192,384,160,576,165.3C768,171,960,213,1152,218.7C1344,224,1440,192,1440,192L1440,320L0,320Z"></path>
+        </svg>
+    </div>
+
     <!-- Topline -->
     <div class="topline">
         <div class="wrap topinner">
@@ -186,13 +187,16 @@
         </div>
     </section>
 
-    <!-- Smart FAQ Section (Distinct Deep Slate Background) -->
+    <!-- Smart FAQ Section (Minimalist QUICK ANSWERS Header) -->
     <section class="section" id="smart-faq" style="padding: 78px 20px; background: radial-gradient(circle at top, #0b192e 0%, #050a14 75%); border-top: 1px solid rgba(0, 212, 255, 0.14);">
         <div class="wrap" style="max-width: 920px; margin: 0 auto;">
-            <div style="margin-bottom: 32px;">
-                <span class="eyebrow">HELP & GUIDANCE</span>
-                <h2>Smart <em>FAQ</em></h2>
-                <p style="color:var(--muted); font-size: 15px; margin-top: 8px;">Public IP, রাউটার/ONU স্পিড টিপস ও প্রয়োজনীয় প্রশ্নোত্তর</p>
+            <div style="margin-bottom: 28px;">
+                <span style="display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #00d4ff; text-transform: uppercase; background: rgba(0, 212, 255, 0.1); padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(0, 212, 255, 0.3); margin-bottom: 12px;">
+                    QUICK ANSWERS
+                </span>
+                <h2 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 800; letter-spacing: -0.4px;">
+                    Smart <span style="color: #00d4ff;">FAQ</span>
+                </h2>
             </div>
             <div id="smartFaqList" style="display:flex; flex-direction:column; gap:12px;"></div>
         </div>
@@ -506,9 +510,17 @@
 
     <script src="app.js"></script>
     <script>
-    (async function renderUpcomingAndFaq() {
+    (function () {
         const SUPA_URL = 'https://ojfessfzctevkwzcfzse.supabase.co';
         const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qZmVzc2Z6Y3Rldmt3emNmenNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMDU1MDgsImV4cCI6MjEwOTY4MTUwOH0.LAThwMaMDNL3JOUvYkQctCtT9u2FnsaM2vtPWUWtky8';
+
+        const faqSection = document.getElementById('smart-faq');
+        if (faqSection) {
+            const eyebrow = faqSection.querySelector('span');
+            if (eyebrow) eyebrow.textContent = 'QUICK ANSWERS';
+            const subText = faqSection.querySelector('p');
+            if (subText) subText.style.display = 'none';
+        }
 
         const defaultUpcoming = [
             { name: 'Padua', eta: 'শীঘ্রই আসছে' },
@@ -517,90 +529,135 @@
 
         const defaultFaqs = [
             {
+                category: 'New Connection',
+                question: 'নতুন সংযোগ নিতে কী কী ডকুমেন্ট ও কত সময় লাগে?',
+                answer: 'সংযোগের জন্য NID-এর ফটোকপি এবং একটি সচল মোবাইল নম্বর প্রয়োজন। আবেদন করার পর সাধারণত ২৪ থেকে ৪৮ ঘণ্টার মধ্যে সংযোগ সম্পন্ন করা হয়।'
+            },
+            {
+                category: 'New Connection',
+                question: 'ONU বা রাউটার কি আপনাদের কাছ থেকে নেওয়া যাবে?',
+                answer: 'হ্যাঁ, সংযোগের সময় প্রয়োজন অনুযায়ী উন্নত মানের ONU এবং রাউটার আমাদের কাছ থেকে নেওয়ার সুবিধা রয়েছে।'
+            },
+            {
+                category: 'Billing',
+                question: 'কবে ও কীভাবে মাসিক বিল পরিশোধ করব?',
+                answer: 'প্রতি মাসের নির্ধারিত তারিখের মধ্যে বিকাশ, নগদ, রকেট অথবা সরাসরি অফিসে এসে বিল পরিশোধ করা যায়।'
+            },
+            {
+                category: 'Billing',
+                question: 'বিল দেওয়ার পর লাইন বন্ধ থাকলে কতক্ষণে চালু হয়?',
+                answer: 'বিল ক্লিয়ার হওয়ার সাথে সাথে বা কয়েক মিনিটের মধ্যেই সংযোগ সচল হয়ে যায়। সমস্যা হলে সাপোর্ট নম্বরে জানান।'
+            },
+            {
+                category: 'Portal',
+                question: 'কাস্টমার পোর্টাল থেকে কী কী দেখা যায়?',
+                answer: 'কাস্টমার লগইন থেকে বর্তমান প্যাকেজ, অ্যাকাউন্ট স্ট্যাটাস এবং বিলের তথ্য সহজেই চেক করা যায়।'
+            },
+            {
+                category: 'Speed & Wi-Fi',
+                question: 'স্পিড কম পেলে বা Wi-Fi স্লো হলে কী করব?',
+                answer: 'রাউটার ঘরের মাঝামাঝি ও উঁচু জায়গায় রাখুন, কাছাকাছি থাকলে 5 GHz ব্যবহার করুন এবং বড় ডাউনলোড বন্ধ রাখুন। মাঝেমধ্যে রাউটার ও ONU ১–২ মিনিট বন্ধ রেখে চালু করুন।'
+            },
+            {
+                category: 'ONU & Fiber',
+                question: 'ONU-তে লাল বাতি (LOS) জ্বললে কী করণীয়?',
+                answer: 'ফাইবার ক্যাবল ঢিলে বা ভাঁজ হয়ে আছে কি না দেখুন; ঠিক না হলে দ্রুত আমাদের সাপোর্ট টিমকে জানান।'
+            },
+            {
+                category: 'Wi-Fi Security',
+                question: 'Wi-Fi পাসওয়ার্ড কীভাবে বদলাব?',
+                answer: 'রাউটার প্যানেল থেকে বদলাতে পারেন অথবা সাপোর্টে জানালে সাহায্য করা হবে। অকারণে রাউটার রিসেট করবেন না।'
+            },
+            {
                 category: 'Public IP',
                 question: 'Public IP কী এবং কেন প্রয়োজন?',
-                answer: 'সাধারণ ব্রাউজিংয়ে শেয়ার্ড/প্রাইভেট IP ব্যবহৃত হয়। কিন্তু বাসা বা অফিসের CCTV ক্যামেরা, NVR/DVR, গেমিং বা রিমোট ডিভাইস বাইরে থেকে সরাসরি অ্যাক্সেস করতে চাইলে Public IP প্রয়োজন হয়।'
+                answer: 'বাসা বা অফিসের CCTV, DVR/NVR বা রিমোট ডিভাইস বাইরে থেকে সরাসরি অ্যাক্সেস করতে Public IP প্রয়োজন হয়।'
             },
             {
-                category: 'Speed & Router',
-                question: 'ভালো ইন্টারনেট স্পিড পাওয়ার জন্য Router ও ONU কীভাবে ঠিক রাখব?',
-                answer: 'ONU-তে LOS লাল বাতি জ্বলছে কি না খেয়াল করুন ও ফাইবার ক্যাবল ভাঁজ করবেন না। রাউটার ঘরের মাঝামাঝি ও উঁচু স্থানে রাখুন, কাছাকাছি থাকলে 5 GHz এবং দূরের রুমে 2.4 GHz ব্যবহার করুন, এবং PC/TV-তে ভালো মানের Cat5e/Cat6 LAN ক্যাবল ব্যবহার করুন।'
+                category: 'Gaming & BDIX',
+                question: 'BDIX, YouTube/Facebook স্পিড ও গেমিং কেমন পাওয়া যায়?',
+                answer: 'সুপার-ফাস্ট BDIX এবং YouTube/Facebook ক্যাশ সুবিধা রয়েছে। গেমিংয়ে ভালো পিং পেতে 5 GHz বা LAN ক্যাবল ব্যবহার করুন।'
             },
             {
-                category: 'Gaming & Ping',
-                question: 'অনলাইন গেমিং বা স্ট্রিমিংয়ে পিং (Ping) বা ল্যাগ হলে কী করণীয়?',
-                answer: 'খেলার সময় ব্যাকগ্রাউন্ডে বড় ডাউনলোড বা ক্লাউড সিঙ্ক বন্ধ রাখুন, সম্ভব হলে 5 GHz বা LAN ক্যাবল ব্যবহার করুন এবং নির্দিষ্ট গেম সার্ভার রিজিয়ন বেছে নিন।'
-            },
-            {
-                category: 'Billing & Portal',
-                question: 'বিল পরিশোধের পর লাইন কতক্ষণে চালু হয় এবং বিল কীভাবে দেখব?',
-                answer: 'বিল ক্লিয়ার হওয়ার সাথে সাথে বা কয়েক মিনিটের মধ্যে সংযোগ সচল হয়। কাস্টমার লগইন পোর্টাল থেকে বর্তমান প্যাকেজ, স্ট্যাটাস ও মাসিক বিলের তথ্য দেখা যায়।'
+                category: 'Shifting & Hold',
+                question: 'বাসা বদলালে বা বাইরে গেলে লাইন শিফটিং বা হোল্ড করা যায়?',
+                answer: 'হ্যাঁ, কভারেজ এলাকার ভেতরে আগে জানালে লাইন শিফটিং করা যায় এবং প্রয়োজনে নিয়ম অনুযায়ী সাময়িক হোল্ডের সুবিধাও রয়েছে।'
             }
         ];
 
-        let data = {};
-        try { data = JSON.parse(localStorage.getItem('fasttechPremiumData') || '{}'); } catch (e) {}
+        const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
 
-        try {
-            const res = await fetch(`${SUPA_URL}/rest/v1/site_data?select=content&id=eq.1`, {
-                headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' }
-            });
-            if (res.ok) {
-                const rows = await res.json();
-                if (rows && rows[0] && rows[0].content) {
-                    data = { ...data, ...rows[0].content };
-                }
-            }
-        } catch (e) {}
-
-        const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-        const upcomingList = Array.isArray(data.upcomingCoverage) ? data.upcomingCoverage : defaultUpcoming;
-        const upGrid = document.getElementById('upcomingCoverageGrid');
-        if (upGrid) {
-            upGrid.innerHTML = upcomingList.length > 0
-                ? upcomingList.map(u => `
-                    <div style="background: rgba(13, 27, 48, 0.88); border: 1px solid rgba(245, 158, 11, 0.34); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.28);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                            <span style="color: #ffffff; font-weight: 700; font-size: 15px;">🚀 ${escHtml(u.name)}</span>
-                        </div>
-                        <span style="display: inline-block; width: fit-content; font-size: 11.5px; font-weight: 600; color: #fcd34d; background: rgba(245, 158, 11, 0.14); padding: 3px 9px; border-radius: 6px;">
-                            ${escHtml(u.eta || 'শীঘ্রই আসছে')}
-                        </span>
+        function renderUpcoming(list) {
+            const upGrid = document.getElementById('upcomingCoverageGrid');
+            if (!upGrid) return;
+            const items = (Array.isArray(list) && list.length > 0) ? list : defaultUpcoming;
+            upGrid.innerHTML = items.map(u => `
+                <div style="background: rgba(13, 27, 48, 0.88); border: 1px solid rgba(245, 158, 11, 0.34); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.28);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span style="color: #ffffff; font-weight: 700; font-size: 15px;">🚀 ${escHtml(u.name)}</span>
                     </div>
-                `).join('')
-                : '<p style="color:var(--muted); margin:0; text-align:center;">আপাতত নতুন কোনো আপকামিং এলাকা যুক্ত করা হয়নি।</p>';
+                    <span style="display: inline-block; width: fit-content; font-size: 11.5px; font-weight: 600; color: #fcd34d; background: rgba(245, 158, 11, 0.14); padding: 3px 9px; border-radius: 6px;">
+                        ${escHtml(u.eta || 'শীঘ্রই আসছে')}
+                    </span>
+                </div>
+            `).join('');
         }
 
-        const faqList = Array.isArray(data.faqs) ? data.faqs : defaultFaqs;
-        const faqBox = document.getElementById('smartFaqList');
-        if (faqBox) {
-            faqBox.innerHTML = faqList.length > 0
-                ? faqList.map(item => `
-                    <details class="faq-item">
-                        <summary>
-                            <span><span class="faq-badge">${escHtml(item.category || 'FAQ')}</span>${escHtml(item.question)}</span>
-                            <span style="color:#00d4ff; font-size:18px; line-height:1;">+</span>
-                        </summary>
-                        <p class="faq-answer">${escHtml(item.answer)}</p>
-                    </details>
-                `).join('')
-                : '<p style="color:var(--muted); margin:0;">এখনো কোনো FAQ যুক্ত করা হয়নি।</p>';
+        function renderFaqs(list) {
+            const faqBox = document.getElementById('smartFaqList');
+            if (!faqBox) return;
+            const items = (Array.isArray(list) && list.length > 4) ? list : defaultFaqs;
+            faqBox.innerHTML = items.map(item => `
+                <details class="faq-item">
+                    <summary>
+                        <span><span class="faq-badge">${escHtml(item.category || 'FAQ')}</span>${escHtml(item.question)}</span>
+                        <span style="color:#00d4ff; font-size:18px; line-height:1;">+</span>
+                    </summary>
+                    <p class="faq-answer">${escHtml(item.answer)}</p>
+                </details>
+            `).join('');
         }
+
+        renderUpcoming(defaultUpcoming);
+        renderFaqs(defaultFaqs);
+
+        (async function syncFromCloud() {
+            let data = {};
+            try { data = JSON.parse(localStorage.getItem('fasttechPremiumData') || '{}'); } catch (e) {}
+
+            try {
+                const res = await fetch(`${SUPA_URL}/rest/v1/site_data?select=content&id=eq.1`, {
+                    headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' }
+                });
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (rows && rows[0] && rows[0].content) {
+                        data = { ...data, ...rows[0].content };
+                    }
+                }
+            } catch (e) {}
+
+            if (Array.isArray(data.upcomingCoverage) && data.upcomingCoverage.length > 0) {
+                renderUpcoming(data.upcomingCoverage);
+            }
+            if (Array.isArray(data.faqs) && data.faqs.length > 4) {
+                renderFaqs(data.faqs);
+            }
+        })();
     })();
 
-    // Scroll to Top Script
     const scrollToTopBtn = document.getElementById('scrollToTopBtn');
     window.addEventListener('scroll', () => {
-        if (window.pageYOffset > 300) {
-            scrollToTopBtn.style.display = 'flex';
-        } else {
-            scrollToTopBtn.style.display = 'none';
-        }
+        if (!scrollToTopBtn) return;
+        scrollToTopBtn.style.display = window.pageYOffset > 300 ? 'flex' : 'none';
     });
-    scrollToTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    if (scrollToTopBtn) {
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
     </script>
 </body>
 </html>
